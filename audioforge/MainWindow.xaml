@@ -33,7 +33,7 @@
                             <Button x:Name="FromVideoTab" Content="From video to audio" Style="{StaticResource ActionButton}" Padding="13,7" FontSize="11" Click="FromVideoTab_Click"/>
                         </StackPanel>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,2,0,0">
                         <Button Content="—" Width="42" Height="30" Padding="0" FontSize="15" Margin="0,0,6,0" Style="{StaticResource ActionButton}" Click="MinimizeWindow_Click" ToolTip="Minimize"/>
                         <Button Content="×" Width="42" Height="30" Padding="0" FontSize="17" Style="{StaticResource ActionButton}" Click="CloseWindow_Click" ToolTip="Close anyMP3"/>
                     </StackPanel>
