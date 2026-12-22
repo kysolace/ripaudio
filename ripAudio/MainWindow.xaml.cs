@@ -37,6 +37,8 @@ public partial class MainWindow : Window
     UpdateBitrateButtons(true);
     UpdateBitrateButtons(false);
 
+        _ = MediaToolUpdater.CheckForUpdatesAsync();
+
     // Check for independent media-tool updates in the background.
     _ = ToolUpdater.CheckAndUpdateAsync();
 }
