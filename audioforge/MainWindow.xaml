@@ -73,6 +73,67 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+<!-- Green outline hover animation for action buttons -->
+<Style x:Key="GreenHoverButton"
+       TargetType="Button"
+       BasedOn="{StaticResource ActionButton}">
+
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="Button">
+                <Grid>
+                    <!-- Original button appearance -->
+                    <Border x:Name="ButtonBackground"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8">
+                        <ContentPresenter
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            RecognizesAccessKey="True"
+                            Margin="{TemplateBinding Padding}"/>
+                    </Border>
+
+                    <!-- Animated green outline overlay -->
+                    <Border x:Name="HoverOutline"
+                            BorderBrush="#45D483"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Opacity="0"
+                            IsHitTestVisible="False"/>
+                </Grid>
+
+                <ControlTemplate.Triggers>
+                    <EventTrigger RoutedEvent="MouseEnter">
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation
+                                    Storyboard.TargetName="HoverOutline"
+                                    Storyboard.TargetProperty="Opacity"
+                                    To="1"
+                                    Duration="0:0:0.175"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+
+                    <EventTrigger RoutedEvent="MouseLeave">
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation
+                                    Storyboard.TargetName="HoverOutline"
+                                    Storyboard.TargetProperty="Opacity"
+                                    To="0"
+                                    Duration="0:0:0.21"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
     </Window.Resources>
 
     <Grid>
@@ -119,7 +180,7 @@
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                             <Button x:Name="FromUrlTab"
                                     Content="From a URL"
-                                    Style="{StaticResource ActionButton}"
+                                    Style="{StaticResource GreenHoverButton}"
                                     Padding="13,7"
                                     FontSize="11"
                                     Margin="0,0,8,0"
@@ -129,7 +190,7 @@
 
                             <Button x:Name="FromVideoTab"
                                     Content="From a video"
-                                    Style="{StaticResource ActionButton}"
+                                    Style="{StaticResource GreenHoverButton}"
                                     Padding="13,7"
                                     FontSize="11"
                                     Click="FromVideoTab_Click"/>
@@ -225,7 +286,7 @@
                                             <UniformGrid Columns="5" HorizontalAlignment="Left">
                                                 <Button x:Name="Url320Button"
                                                         Content="320"
-                                                        Style="{StaticResource ActionButton}"
+                                                        Style="{StaticResource GreenHoverButton}"
                                                         Padding="8,6"
                                                         FontSize="11"
                                                         Margin="2"
@@ -236,7 +297,7 @@
 
                                                 <Button x:Name="Url256Button"
                                                         Content="256"
-                                                        Style="{StaticResource ActionButton}"
+                                                        Style="{StaticResource GreenHoverButton}"
                                                         Padding="8,6"
                                                         FontSize="11"
                                                         Margin="2"
@@ -245,7 +306,7 @@
 
                                                 <Button x:Name="Url192Button"
                                                         Content="192"
-                                                        Style="{StaticResource ActionButton}"
+                                                        Style="{StaticResource GreenHoverButton}"
                                                         Padding="8,6"
                                                         FontSize="11"
                                                         Margin="2"
@@ -254,7 +315,7 @@
 
                                                 <Button x:Name="Url128Button"
                                                         Content="128"
-                                                        Style="{StaticResource ActionButton}"
+                                                        Style="{StaticResource GreenHoverButton}"
                                                         Padding="8,6"
                                                         FontSize="11"
                                                         Margin="2"
@@ -263,7 +324,7 @@
 
                                                 <Button x:Name="Url96Button"
                                                         Content="96"
-                                                        Style="{StaticResource ActionButton}"
+                                                        Style="{StaticResource GreenHoverButton}"
                                                         Padding="8,6"
                                                         FontSize="11"
                                                         Margin="2"
@@ -275,7 +336,7 @@
                                         <Button Grid.Column="1"
                                                 x:Name="DownloadMp3Button"
                                                 Content="Download MP3"
-                                                Style="{StaticResource ActionButton}"
+                                                Style="{StaticResource GreenHoverButton}"
                                                 Width="170"
                                                 Height="42"
                                                 VerticalAlignment="Center"
@@ -304,7 +365,7 @@
 
                                         <Button x:Name="DownloadWavButton"
                                                 Content="Download WAV"
-                                                Style="{StaticResource ActionButton}"
+                                                Style="{StaticResource GreenHoverButton}"
                                                 Width="170"
                                                 Height="42"
                                                 HorizontalAlignment="Right"
@@ -340,7 +401,7 @@
                                     <Button x:Name="ClearFileButton"
                                             Content="Clear"
                                             Visibility="Collapsed"
-                                            Style="{StaticResource ActionButton}"
+                                            Style="{StaticResource GreenHoverButton}"
                                             HorizontalAlignment="Left"
                                             VerticalAlignment="Top"
                                             Padding="9,5"
@@ -418,7 +479,7 @@
                                             <UniformGrid Columns="5" HorizontalAlignment="Left">
                                                 <Button x:Name="Video320Button"
                                                         Content="320"
-                                                        Style="{StaticResource ActionButton}"
+                                                        Style="{StaticResource GreenHoverButton}"
                                                         Padding="8,6"
                                                         FontSize="11"
                                                         Margin="2"
@@ -429,7 +490,7 @@
 
                                                 <Button x:Name="Video256Button"
                                                         Content="256"
-                                                        Style="{StaticResource ActionButton}"
+                                                        Style="{StaticResource GreenHoverButton}"
                                                         Padding="8,6"
                                                         FontSize="11"
                                                         Margin="2"
@@ -438,7 +499,7 @@
 
                                                 <Button x:Name="Video192Button"
                                                         Content="192"
-                                                        Style="{StaticResource ActionButton}"
+                                                        Style="{StaticResource GreenHoverButton}"
                                                         Padding="8,6"
                                                         FontSize="11"
                                                         Margin="2"
@@ -447,7 +508,7 @@
 
                                                 <Button x:Name="Video128Button"
                                                         Content="128"
-                                                        Style="{StaticResource ActionButton}"
+                                                        Style="{StaticResource GreenHoverButton}"
                                                         Padding="8,6"
                                                         FontSize="11"
                                                         Margin="2"
@@ -456,7 +517,7 @@
 
                                                 <Button x:Name="Video96Button"
                                                         Content="96"
-                                                        Style="{StaticResource ActionButton}"
+                                                        Style="{StaticResource GreenHoverButton}"
                                                         Padding="8,6"
                                                         FontSize="11"
                                                         Margin="2"
@@ -468,7 +529,7 @@
                                         <Button Grid.Column="1"
                                                 x:Name="ConvertMp3Button"
                                                 Content="Save MP3"
-                                                Style="{StaticResource ActionButton}"
+                                                Style="{StaticResource GreenHoverButton}"
                                                 Width="170"
                                                 Height="42"
                                                 VerticalAlignment="Center"
@@ -497,7 +558,7 @@
 
                                         <Button x:Name="ConvertWavButton"
                                                 Content="Save WAV"
-                                                Style="{StaticResource ActionButton}"
+                                                Style="{StaticResource GreenHoverButton}"
                                                 Width="170"
                                                 Height="42"
                                                 HorizontalAlignment="Right"
