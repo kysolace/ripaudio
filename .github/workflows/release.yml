@@ -35,12 +35,12 @@ jobs:
       - name: Download media tools
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path tools | Out-Null
+          New-Item -ItemType Directory -Force -Path "ripAudio/tools" | Out-Null
 
           # yt-dlp
           Invoke-WebRequest `
             -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" `
-            -OutFile "tools/yt-dlp.exe"
+            -OutFile "ripAudio/tools/yt-dlp.exe"
 
           # Deno
           $denoRelease = Invoke-RestMethod `
@@ -54,9 +54,13 @@ jobs:
             throw "Could not find the Windows Deno download."
           }
 
-          Invoke-WebRequest -Uri $denoAsset.browser_download_url -OutFile "deno.zip"
+          Invoke-WebRequest `
+            -Uri $denoAsset.browser_download_url `
+            -OutFile "deno.zip"
+
           Expand-Archive -Path "deno.zip" -DestinationPath "deno-temp" -Force
-          Copy-Item "deno-temp/deno.exe" "tools/deno.exe" -Force
+
+          Copy-Item "deno-temp/deno.exe" "ripAudio/tools/deno.exe" -Force
 
           # FFmpeg and FFprobe
           $ffmpegRelease = Invoke-RestMethod `
@@ -70,31 +74,41 @@ jobs:
             throw "Could not find the Windows FFmpeg download."
           }
 
-          Invoke-WebRequest -Uri $ffmpegAsset.browser_download_url -OutFile "ffmpeg.zip"
+          Invoke-WebRequest `
+            -Uri $ffmpegAsset.browser_download_url `
+            -OutFile "ffmpeg.zip"
+
           Expand-Archive -Path "ffmpeg.zip" -DestinationPath "ffmpeg-temp" -Force
 
-          $ffmpeg = Get-ChildItem "ffmpeg-temp" -Filter "ffmpeg.exe" -Recurse | Select-Object -First 1
-          $ffprobe = Get-ChildItem "ffmpeg-temp" -Filter "ffprobe.exe" -Recurse | Select-Object -First 1
+          $ffmpeg = Get-ChildItem "ffmpeg-temp" -Filter "ffmpeg.exe" -Recurse |
+            Select-Object -First 1
+
+          $ffprobe = Get-ChildItem "ffmpeg-temp" -Filter "ffprobe.exe" -Recurse |
+            Select-Object -First 1
 
           if (-not $ffmpeg -or -not $ffprobe) {
             throw "FFmpeg or FFprobe was missing from the downloaded archive."
           }
 
-          Copy-Item $ffmpeg.FullName "tools/ffmpeg.exe" -Force
-          Copy-Item $ffprobe.FullName "tools/ffprobe.exe" -Force
+          Copy-Item $ffmpeg.FullName "ripAudio/tools/ffmpeg.exe" -Force
+          Copy-Item $ffprobe.FullName "ripAudio/tools/ffprobe.exe" -Force
 
           # Verify all required tools exist
-          Get-ChildItem tools
+          Get-ChildItem "ripAudio/tools"
 
       - name: Publish ripAudio
         shell: pwsh
         run: |
-          dotnet publish ./ripAudio.csproj `
+          dotnet publish ./ripAudio/ripAudio.csproj `
             -c Release `
             -r win-x64 `
             --self-contained true `
             -p:Version=$env:APP_VERSION `
             -o ./publish
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "The ripAudio publish failed."
+          }
 
       - name: Install Velopack CLI
         shell: pwsh
@@ -106,10 +120,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $previousRelease = gh release list --repo $env:GITHUB_REPOSITORY --limit 1
+          $previousRelease = gh release list `
+            --repo $env:GITHUB_REPOSITORY `
+            --limit 1
 
           if ($previousRelease) {
-            vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY"
+            vpk download github `
+              --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" `
+              --outputDir ./Releases
 
             if ($LASTEXITCODE -ne 0) {
               throw "Failed to download the previous Velopack release."
@@ -126,8 +144,9 @@ jobs:
             --packId ripAudio `
             --packVersion $env:APP_VERSION `
             --packDir ./publish `
+            --packTitle "ripAudio" `
             --mainExe ripAudio.exe `
-            --packTitle "ripAudio"
+            --outputDir ./Releases
 
           if ($LASTEXITCODE -ne 0) {
             throw "Velopack packaging failed."
@@ -140,6 +159,7 @@ jobs:
         run: |
           vpk upload github `
             --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" `
+            --outputDir ./Releases `
             --publish `
             --releaseName "ripAudio $env:APP_VERSION" `
             --tag "${{ github.ref_name }}"
