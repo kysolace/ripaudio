@@ -2,11 +2,11 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ripAudio"
-        Width="740"
+        Width="700"
         MinHeight="0"
-        MinWidth="740"
-        MaxHeight="704"
-        MaxWidth="740"
+        MinWidth="700"
+        MaxHeight="1056"
+        MaxWidth="700"
         SizeToContent="Height"
         AllowsTransparency="True"
         WindowStyle="None"
@@ -141,6 +141,11 @@
                 ClipToBounds="True"
                 Padding="12">
 
+            <!-- Scale the complete interface uniformly by 1.5x -->
+            <Border.LayoutTransform>
+                <ScaleTransform ScaleX="1.4" ScaleY="1.4"/>
+            </Border.LayoutTransform>
+
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -163,7 +168,8 @@
                                 Orientation="Vertical"
                                 VerticalAlignment="Center">
 
-                        <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,-8,0,0">
                             <TextBlock Text="rip"
                                        FontFamily="pack://application:,,,/Fonts/#Helvetica Neue LT"
                                        FontSize="29"
@@ -201,7 +207,7 @@
                                 Orientation="Horizontal"
                                 VerticalAlignment="Top"
                                 HorizontalAlignment="Right"
-                                Margin="0,2,0,0">
+                                Margin="0,0,0,0">
 
                         <Button Content="—"
                                 Width="42"
