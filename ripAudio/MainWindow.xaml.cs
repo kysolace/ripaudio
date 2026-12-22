@@ -30,13 +30,16 @@ public partial class MainWindow : Window
     }
 
     public MainWindow()
-    {
-        InitializeComponent();
-        LoadSettings();
-        Directory.CreateDirectory(OutputDirectory);
-        UpdateBitrateButtons(true);
-        UpdateBitrateButtons(false);
-    }
+{
+    InitializeComponent();
+    LoadSettings();
+    Directory.CreateDirectory(OutputDirectory);
+    UpdateBitrateButtons(true);
+    UpdateBitrateButtons(false);
+
+    // Check for independent media-tool updates in the background.
+    _ = ToolUpdater.CheckAndUpdateAsync();
+}
 
     private void FromUrlTab_Click(object sender, RoutedEventArgs e) => ShowPage(true);
     private void FromVideoTab_Click(object sender, RoutedEventArgs e) => ShowPage(false);
