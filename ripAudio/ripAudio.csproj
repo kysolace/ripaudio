@@ -1,3 +1,4 @@
+
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -8,14 +9,35 @@
     <AssemblyName>ripAudio</AssemblyName>
     <RootNamespace>ripAudio</RootNamespace>
     <Version>1.0.0</Version>
+    <StartupObject>ripAudio.App</StartupObject>
   </PropertyGroup>
-  <!-- Put the official Windows tool binaries in the tools folder before publishing.
-       They become resources inside ripAudio.exe, not loose files beside it. -->
+
   <ItemGroup>
-    <EmbeddedResource Include="tools\yt-dlp.exe" Condition="Exists('tools\yt-dlp.exe')" LogicalName="ripAudio.Tools.yt-dlp.exe" />
-    <EmbeddedResource Include="tools\ffmpeg.exe" Condition="Exists('tools\ffmpeg.exe')" LogicalName="ripAudio.Tools.ffmpeg.exe" />
-    <EmbeddedResource Include="tools\ffprobe.exe" Condition="Exists('tools\ffprobe.exe')" LogicalName="ripAudio.Tools.ffprobe.exe" />
-    <EmbeddedResource Include="tools\deno.exe" Condition="Exists('tools\deno.exe')" LogicalName="ripAudio.Tools.deno.exe" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="tools\yt-dlp.exe"
+                      Condition="Exists('tools\yt-dlp.exe')"
+                      LogicalName="ripAudio.Tools.yt-dlp.exe" />
+
+    <EmbeddedResource Include="tools\ffmpeg.exe"
+                      Condition="Exists('tools\ffmpeg.exe')"
+                      LogicalName="ripAudio.Tools.ffmpeg.exe" />
+
+    <EmbeddedResource Include="tools\ffprobe.exe"
+                      Condition="Exists('tools\ffprobe.exe')"
+                      LogicalName="ripAudio.Tools.ffprobe.exe" />
+
+    <EmbeddedResource Include="tools\deno.exe"
+                      Condition="Exists('tools\deno.exe')"
+                      LogicalName="ripAudio.Tools.deno.exe" />
+
     <Resource Include="Fonts\Helvetica.ttf" />
   </ItemGroup>
 </Project>
