@@ -5,16 +5,17 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>anyMP3</AssemblyName>
+    <AssemblyName>ripAudio</AssemblyName>
     <RootNamespace>AudioForge</RootNamespace>
     <Version>1.0.0</Version>
   </PropertyGroup>
   <!-- Put the official Windows tool binaries in the tools folder before publishing.
-       They become resources inside anyMP3.exe, not loose files beside it. -->
+       They become resources inside ripAudio.exe, not loose files beside it. -->
   <ItemGroup>
     <EmbeddedResource Include="tools\yt-dlp.exe" Condition="Exists('tools\yt-dlp.exe')" LogicalName="AudioForge.Tools.yt-dlp.exe" />
     <EmbeddedResource Include="tools\ffmpeg.exe" Condition="Exists('tools\ffmpeg.exe')" LogicalName="AudioForge.Tools.ffmpeg.exe" />
     <EmbeddedResource Include="tools\ffprobe.exe" Condition="Exists('tools\ffprobe.exe')" LogicalName="AudioForge.Tools.ffprobe.exe" />
     <EmbeddedResource Include="tools\deno.exe" Condition="Exists('tools\deno.exe')" LogicalName="AudioForge.Tools.deno.exe" />
+    <Resource Include="Fonts\Helvetica.ttf" />
   </ItemGroup>
 </Project>
