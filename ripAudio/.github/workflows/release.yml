@@ -1,0 +1,149 @@
+name: Build and Release ripAudio
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Get release version
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+
+          if ($version -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
+            throw "Invalid version tag: $version"
+          }
+
+          "APP_VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Download media tools
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path tools | Out-Null
+
+          # yt-dlp
+          Invoke-WebRequest `
+            -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" `
+            -OutFile "tools/yt-dlp.exe"
+
+          # Deno
+          $denoRelease = Invoke-RestMethod `
+            -Uri "https://api.github.com/repos/denoland/deno/releases/latest"
+
+          $denoAsset = $denoRelease.assets |
+            Where-Object { $_.name -eq "deno-x86_64-pc-windows-msvc.zip" } |
+            Select-Object -First 1
+
+          if (-not $denoAsset) {
+            throw "Could not find the Windows Deno download."
+          }
+
+          Invoke-WebRequest -Uri $denoAsset.browser_download_url -OutFile "deno.zip"
+          Expand-Archive -Path "deno.zip" -DestinationPath "deno-temp" -Force
+          Copy-Item "deno-temp/deno.exe" "tools/deno.exe" -Force
+
+          # FFmpeg and FFprobe
+          $ffmpegRelease = Invoke-RestMethod `
+            -Uri "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest"
+
+          $ffmpegAsset = $ffmpegRelease.assets |
+            Where-Object { $_.name -eq "ffmpeg-master-latest-win64-gpl.zip" } |
+            Select-Object -First 1
+
+          if (-not $ffmpegAsset) {
+            throw "Could not find the Windows FFmpeg download."
+          }
+
+          Invoke-WebRequest -Uri $ffmpegAsset.browser_download_url -OutFile "ffmpeg.zip"
+          Expand-Archive -Path "ffmpeg.zip" -DestinationPath "ffmpeg-temp" -Force
+
+          $ffmpeg = Get-ChildItem "ffmpeg-temp" -Filter "ffmpeg.exe" -Recurse | Select-Object -First 1
+          $ffprobe = Get-ChildItem "ffmpeg-temp" -Filter "ffprobe.exe" -Recurse | Select-Object -First 1
+
+          if (-not $ffmpeg -or -not $ffprobe) {
+            throw "FFmpeg or FFprobe was missing from the downloaded archive."
+          }
+
+          Copy-Item $ffmpeg.FullName "tools/ffmpeg.exe" -Force
+          Copy-Item $ffprobe.FullName "tools/ffprobe.exe" -Force
+
+          # Verify all required tools exist
+          Get-ChildItem tools
+
+      - name: Publish ripAudio
+        shell: pwsh
+        run: |
+          dotnet publish ./ripAudio.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:Version=$env:APP_VERSION `
+            -o ./publish
+
+      - name: Install Velopack CLI
+        shell: pwsh
+        run: |
+          dotnet tool install -g vpk --version 1.2.161
+
+      - name: Download previous Velopack release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $previousRelease = gh release list --repo $env:GITHUB_REPOSITORY --limit 1
+
+          if ($previousRelease) {
+            vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY"
+
+            if ($LASTEXITCODE -ne 0) {
+              throw "Failed to download the previous Velopack release."
+            }
+          }
+          else {
+            Write-Host "No previous release found. Creating the first release."
+          }
+
+      - name: Package ripAudio
+        shell: pwsh
+        run: |
+          vpk pack `
+            --packId ripAudio `
+            --packVersion $env:APP_VERSION `
+            --packDir ./publish `
+            --mainExe ripAudio.exe `
+            --packTitle "ripAudio"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Velopack packaging failed."
+          }
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          vpk upload github `
+            --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" `
+            --publish `
+            --releaseName "ripAudio $env:APP_VERSION" `
+            --tag "${{ github.ref_name }}"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "GitHub release publishing failed."
+          }
