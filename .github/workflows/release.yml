@@ -1,3 +1,4 @@
+
 name: Build and Release ripAudio
 
 on:
@@ -159,6 +160,7 @@ jobs:
         run: |
           vpk upload github `
             --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" `
+            --token "$env:GH_TOKEN" `
             --outputDir ./Releases `
             --publish `
             --releaseName "ripAudio $env:APP_VERSION" `
