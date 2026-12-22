@@ -10,7 +10,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace AudioForge;
+namespace ripAudio;
 
 public partial class MainWindow : Window
 {
@@ -70,7 +70,7 @@ public partial class MainWindow : Window
             if (ExtractedTools.TryGetValue(exeName, out var cachedPath) && File.Exists(cachedPath))
                 return cachedPath;
 
-            var resourceName = $"AudioForge.Tools.{exeName}";
+            var resourceName = $"ripAudio.Tools.{exeName}";
             using var resource = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName);
             if (resource is null) return null;
 
@@ -186,7 +186,7 @@ public partial class MainWindow : Window
         {
             if (deno is null)
             {
-                MessageBox.Show("YouTube support requires the Deno JavaScript runtime. Add deno.exe to AudioForge\\AudioForge\\tools and rebuild. See README.md.",
+                MessageBox.Show("YouTube support requires the Deno JavaScript runtime. Add deno.exe to ripAudio\\ripAudio\\tools and rebuild. See README.md.",
                     "Deno runtime required", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
