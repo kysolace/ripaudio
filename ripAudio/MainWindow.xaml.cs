@@ -1,3 +1,4 @@
+
 using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
@@ -93,25 +94,52 @@ public partial class MainWindow : Window
 
     private static string? FindTool(string exeName)
     {
+        // 1. Prioritize independently updated executables.
+        var updatedToolsDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "ripAudio",
+            "UpdatedTools");
+
+        var updatedTool = Path.Combine(updatedToolsDirectory, exeName);
+
+        if (File.Exists(updatedTool))
+            return updatedTool;
+
+        // 2. Fall back to the bundled executable.
         var bundled = ExtractBundledTool(exeName);
-        if (bundled is not null) return bundled;
 
+        if (bundled is not null)
+            return bundled;
+
+        // 3. Check beside the application.
         var local = Path.Combine(AppContext.BaseDirectory, exeName);
-        if (File.Exists(local)) return local;
 
+        if (File.Exists(local))
+            return local;
+
+        // 4. Check the application's tools directory.
         var tools = Path.Combine(AppContext.BaseDirectory, "tools", exeName);
-        if (File.Exists(tools)) return tools;
 
+        if (File.Exists(tools))
+            return tools;
+
+        // 5. Finally, check the system PATH.
         var path = Environment.GetEnvironmentVariable("PATH") ?? "";
 
-        foreach (var dir in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var dir in path.Split(
+            Path.PathSeparator,
+            StringSplitOptions.RemoveEmptyEntries))
         {
             try
             {
                 var candidate = Path.Combine(dir.Trim('"'), exeName);
-                if (File.Exists(candidate)) return candidate;
+
+                if (File.Exists(candidate))
+                    return candidate;
             }
-            catch { }
+            catch
+            {
+            }
         }
 
         return null;
