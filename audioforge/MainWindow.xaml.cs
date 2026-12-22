@@ -14,12 +14,12 @@ namespace AudioForge;
 
 public partial class MainWindow : Window
 {
-    private readonly List<string> _videoFiles = [];
+    private string? _videoFile;
     private CancellationTokenSource? _operationCts;
     private bool _busy;
     private int _urlBitrate = 320;
-    private int _videoBitrate = 320;
-    private string _outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "anyMP3");
+    private int _videoBitrate = 320;private string _outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "ripAudio");
+    
     private string OutputDirectory => _outputDirectory;
     private string SettingsFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "anyMP3", "settings.json");
 
@@ -76,7 +76,7 @@ public partial class MainWindow : Window
 
             var toolDirectory = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "anyMP3", "Tools");
+                "ripAudio", "Tools");
 
             Directory.CreateDirectory(toolDirectory);
             var destination = Path.Combine(toolDirectory, exeName);
@@ -155,7 +155,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             StatusText.Text = "Error";
-            MessageBox.Show(ex.Message, "anyMP3 download error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(ex.Message, "ripAudio download error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -256,15 +256,17 @@ public partial class MainWindow : Window
             parseProgress: true);
     }
 
-    private async void ConvertMp3_Click(object sender, RoutedEventArgs e) => await ConvertVideosAsync("mp3");
-    private async void ConvertWav_Click(object sender, RoutedEventArgs e) => await ConvertVideosAsync("wav");
+    private async void ConvertMp3_Click(object sender, RoutedEventArgs e) => await ConvertVideoAsync("mp3");
+    private async void ConvertWav_Click(object sender, RoutedEventArgs e) => await ConvertVideoAsync("wav");
 
-    private async Task ConvertVideosAsync(string format)
+    private async Task ConvertVideoAsync(string format)
     {
-        if (_videoFiles.Count == 0)
+        var input = _videoFile;
+
+        if (input is null)
         {
-            MessageBox.Show("Drop one or more video files into the box, or click it to browse.",
-                "No files selected", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Drop a video file into the box, or click it to browse.",
+                "No file selected", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -276,71 +278,44 @@ public partial class MainWindow : Window
             return;
         }
 
-        var files = _videoFiles.ToArray();
-        var selections = new List<(string Input, string Output)>();
         var extension = format == "mp3" ? ".mp3" : ".wav";
 
-        foreach (var input in files)
+        var dialog = new SaveFileDialog
         {
-            var dialog = new SaveFileDialog
-            {
-                Title = $"Save converted {format.ToUpperInvariant()} file",
-                Filter = format == "mp3" ? "MP3 audio|*.mp3" : "WAV audio|*.wav",
-                DefaultExt = extension,
-                AddExtension = true,
-                FileName = Path.GetFileNameWithoutExtension(input) + extension,
-                InitialDirectory = Directory.Exists(OutputDirectory)
-                    ? OutputDirectory
-                    : Path.GetDirectoryName(input),
-                OverwritePrompt = true
-            };
+            Title = $"Save converted {format.ToUpperInvariant()} file",
+            Filter = format == "mp3" ? "MP3 audio|*.mp3" : "WAV audio|*.wav",
+            DefaultExt = extension,
+            AddExtension = true,
+            FileName = Path.GetFileNameWithoutExtension(input) + extension,
+            InitialDirectory = Directory.Exists(OutputDirectory)
+                ? OutputDirectory
+                : Path.GetDirectoryName(input),
+            OverwritePrompt = true
+        };
 
-            if (dialog.ShowDialog(this) != true) break;
+        if (dialog.ShowDialog(this) != true) return;
 
-            selections.Add((input, dialog.FileName));
-        }
+        var args = new List<string>
+        {
+            "-hide_banner", "-y",
+            "-i", input,
+            "-vn",
+            "-map", "0:a:0",
+            "-map_metadata", "0"
+        };
 
-        if (selections.Count == 0) return;
+        if (format == "mp3")
+            args.AddRange(["-c:a", "libmp3lame", "-b:a", $"{_videoBitrate}k"]);
+        else
+            args.AddRange(["-c:a", "pcm_s32le"]);
 
-        var succeeded = 0;
+        args.Add(dialog.FileName);
 
-        await BeginOperationAsync(
+        await RunProcessAsync(
+            ffmpeg,
+            args,
             format == "mp3" ? "Converting video to MP3…" : "Extracting audio to WAV…",
-            async token =>
-            {
-                for (var i = 0; i < selections.Count; i++)
-                {
-                    token.ThrowIfCancellationRequested();
-
-                    var (input, output) = selections[i];
-
-                    var args = new List<string>
-                    {
-                        "-hide_banner", "-y",
-                        "-i", input,
-                        "-vn",
-                        "-map", "0:a:0",
-                        "-map_metadata", "0"
-                    };
-
-                    if (format == "mp3")
-                        args.AddRange(["-c:a", "libmp3lame", "-b:a", $"{_videoBitrate}k"]);
-                    else
-                        args.AddRange(["-c:a", "pcm_s32le"]);
-
-                    args.Add(output);
-
-                    var ok = await RunChildProcessAsync(
-                        ffmpeg, args, token, false, i + 1, selections.Count);
-
-                    if (ok) succeeded++;
-                }
-            });
-
-        if (StatusText.Text != "Error" && StatusText.Text != "Cancelled")
-        {
-            StatusText.Text = "Done";
-        }
+            parseProgress: false);
     }
 
     private static string GetFallbackTitle(Uri uri)
@@ -414,7 +389,7 @@ public partial class MainWindow : Window
             if (process.ExitCode != 0) return null;
 
             return outputTask.Result
-                .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+                .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
                 .FirstOrDefault()?.Trim();
         }
         catch
@@ -431,7 +406,7 @@ public partial class MainWindow : Window
     {
         await BeginOperationAsync(status, async token =>
         {
-            await RunChildProcessAsync(executable, args, token, parseProgress, 1, 1);
+            await RunChildProcessAsync(executable, args, token, parseProgress);
         });
     }
 
@@ -468,7 +443,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             StatusText.Text = "Error";
-            MessageBox.Show(ex.Message, "anyMP3 error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(ex.Message, "ripAudio error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -485,9 +460,7 @@ public partial class MainWindow : Window
         string executable,
         List<string> args,
         CancellationToken token,
-        bool parseProgress,
-        int item,
-        int total)
+        bool parseProgress)
     {
         var psi = new ProcessStartInfo(executable)
         {
@@ -563,9 +536,7 @@ public partial class MainWindow : Window
                 {
                     await Dispatcher.InvokeAsync(() =>
                     {
-                        StatusText.Text = total > 1
-                            ? $"Converting {item} of {total}…"
-                            : "Converting…";
+                        StatusText.Text = "Converting…";
 
                         Progress.IsIndeterminate = true;
                     });
@@ -589,7 +560,7 @@ public partial class MainWindow : Window
             if (message.Contains("403", StringComparison.OrdinalIgnoreCase) &&
                 message.Contains("youtube", StringComparison.OrdinalIgnoreCase))
             {
-                message += "\n\nYouTube refused this request (HTTP 403). Confirm Deno and yt-dlp are current. Some videos may additionally require a valid PO Token or authorized account session; anyMP3 does not bypass those restrictions.";
+                message += "\n\nYouTube refused this request (HTTP 403). Confirm Deno and yt-dlp are current. Some videos may additionally require a valid PO Token or authorized account session; ripAudio does not bypass those restrictions.";
             }
 
             if (string.IsNullOrWhiteSpace(message))
@@ -678,51 +649,37 @@ public partial class MainWindow : Window
     private void ShowMissingTools()
     {
         MessageBox.Show(
-            "This build does not contain the media tools. Add yt-dlp.exe and ffmpeg.exe to the project tools folder and rebuild, or place them beside anyMP3.exe / on PATH. See README.md for setup instructions.",
+            "This build does not contain the media tools. Add yt-dlp.exe and ffmpeg.exe to the project tools folder and rebuild, or place them beside ripAudio.exe / on PATH. See README.md for setup instructions.",
             "Required tools not found",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
     }
 
-    private void AddFiles(IEnumerable<string> paths)
+    private void SelectFile(IEnumerable<string> paths)
     {
-        var accepted = paths
-            .Where(File.Exists)
-            .Where(p => !p.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-            .ToList();
+        if (_busy) return;
 
-        foreach (var file in accepted)
-        {
-            if (!_videoFiles.Contains(file, StringComparer.OrdinalIgnoreCase))
-                _videoFiles.Add(file);
-        }
+        var file = paths.FirstOrDefault(p =>
+            File.Exists(p) && !p.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
 
-        SelectedFilesPanel.Visibility = _videoFiles.Count > 0
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+        if (file is null) return;
 
-        ClearFilesButton.Visibility = _videoFiles.Count > 0
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-
-        DropLabel.Text = _videoFiles.Count == 0
-            ? "Drop video files here or click to browse"
-            : $"{_videoFiles.Count} video file(s) selected";
-
-        SelectedFilesText.Text = string.Join("\n", _videoFiles.Select(Path.GetFileName));
+        _videoFile = file;
+        ClearFileButton.Visibility = Visibility.Visible;
+        DropLabel.Text = Path.GetFileName(file);
     }
 
     private void DropZone_Click(object sender, MouseButtonEventArgs e)
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Select video files",
-            Multiselect = true,
+            Title = "Select a video file",
+            Multiselect = false,
             Filter = "Video and media files|*.mp4;*.mkv;*.mov;*.avi;*.webm;*.m4v;*.wmv;*.flv;*.mpeg;*.mpg;*.ts;*.m2ts;*.3gp;*.ogv|All files|*.*"
         };
 
         if (dialog.ShowDialog() == true)
-            AddFiles(dialog.FileNames);
+            SelectFile([dialog.FileName]);
     }
 
     private void Window_DragOver(object sender, DragEventArgs e) =>
@@ -736,22 +693,20 @@ public partial class MainWindow : Window
     private void Window_Drop(object sender, DragEventArgs e)
     {
         if (e.Data.GetData(DataFormats.FileDrop) is string[] files)
-            AddFiles(files);
+            SelectFile(files);
     }
 
     private void DropZone_Drop(object sender, DragEventArgs e)
     {
         if (e.Data.GetData(DataFormats.FileDrop) is string[] files)
-            AddFiles(files);
+            SelectFile(files);
     }
 
-    private void ClearFiles_Click(object sender, RoutedEventArgs e)
+    private void ClearFile_Click(object sender, RoutedEventArgs e)
     {
-        _videoFiles.Clear();
-        SelectedFilesText.Text = string.Empty;
-        SelectedFilesPanel.Visibility = Visibility.Collapsed;
-        ClearFilesButton.Visibility = Visibility.Collapsed;
-        DropLabel.Text = "Drop video files here or click to browse";
+        _videoFile = null;
+        ClearFileButton.Visibility = Visibility.Collapsed;
+        DropLabel.Text = "Drop a video file here or click to browse";
     }
 
     private void LoadSettings()
@@ -770,7 +725,7 @@ public partial class MainWindow : Window
         }
         catch
         {
-            // Use the default Music\anyMP3 folder if settings are missing or unreadable.
+            // Use the default Music\ripAudio folder if settings are missing or unreadable.
         }
     }
 
@@ -790,8 +745,8 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"The output folder was changed, but the preference could not be saved.\n\n{ex.Message}",
-                "anyMP3",
+                $"The output folder was changed but the preference could not be saved.\n\n{ex.Message}",
+                "ripAudio",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
@@ -801,7 +756,7 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "Choose anyMP3 output folder",
+            Title = "Choose ripAudio output folder",
             InitialDirectory = Directory.Exists(OutputDirectory)
                 ? OutputDirectory
                 : Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),
@@ -814,15 +769,5 @@ public partial class MainWindow : Window
             Directory.CreateDirectory(OutputDirectory);
             SaveSettings();
         }
-    }
-
-    private void OpenOutputFolder_Click(object sender, RoutedEventArgs e)
-    {
-        Directory.CreateDirectory(OutputDirectory);
-
-        Process.Start(new ProcessStartInfo("explorer.exe", OutputDirectory)
-        {
-            UseShellExecute = true
-        });
     }
 }
