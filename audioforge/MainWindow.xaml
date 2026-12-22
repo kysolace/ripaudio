@@ -1,4 +1,3 @@
-
 <Window x:Class="AudioForge.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -74,66 +73,66 @@
             </Setter>
         </Style>
 
-<!-- Green outline hover animation for action buttons -->
-<Style x:Key="GreenHoverButton"
-       TargetType="Button"
-       BasedOn="{StaticResource ActionButton}">
+        <!-- Green outline hover animation for action buttons -->
+        <Style x:Key="GreenHoverButton"
+               TargetType="Button"
+               BasedOn="{StaticResource ActionButton}">
 
-    <Setter Property="Template">
-        <Setter.Value>
-            <ControlTemplate TargetType="Button">
-                <Grid>
-                    <!-- Original button appearance -->
-                    <Border x:Name="ButtonBackground"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="8">
-                        <ContentPresenter
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            RecognizesAccessKey="True"
-                            Margin="{TemplateBinding Padding}"/>
-                    </Border>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <!-- Original button appearance -->
+                            <Border x:Name="ButtonBackground"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="8">
+                                <ContentPresenter
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    RecognizesAccessKey="True"
+                                    Margin="{TemplateBinding Padding}"/>
+                            </Border>
 
-                    <!-- Animated green outline overlay -->
-                    <Border x:Name="HoverOutline"
-                            BorderBrush="#45D483"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Opacity="0"
-                            IsHitTestVisible="False"/>
-                </Grid>
+                            <!-- Animated green outline overlay -->
+                            <Border x:Name="HoverOutline"
+                                    BorderBrush="#45D483"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Opacity="0"
+                                    IsHitTestVisible="False"/>
+                        </Grid>
 
-                <ControlTemplate.Triggers>
-                    <EventTrigger RoutedEvent="MouseEnter">
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation
-                                    Storyboard.TargetName="HoverOutline"
-                                    Storyboard.TargetProperty="Opacity"
-                                    To="1"
-                                    Duration="0:0:0.175"/>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </EventTrigger>
+                        <ControlTemplate.Triggers>
+                            <EventTrigger RoutedEvent="MouseEnter">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="HoverOutline"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="1"
+                                            Duration="0:0:0.175"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
 
-                    <EventTrigger RoutedEvent="MouseLeave">
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation
-                                    Storyboard.TargetName="HoverOutline"
-                                    Storyboard.TargetProperty="Opacity"
-                                    To="0"
-                                    Duration="0:0:0.21"/>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </EventTrigger>
-                </ControlTemplate.Triggers>
-            </ControlTemplate>
-        </Setter.Value>
-    </Setter>
-</Style>
+                            <EventTrigger RoutedEvent="MouseLeave">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="HoverOutline"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="0"
+                                            Duration="0:0:0.21"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid>
@@ -386,7 +385,6 @@
 
                         <StackPanel>
                             <Border x:Name="DropZone"
-                                    BorderBrush="#30363C"
                                     BorderThickness="1"
                                     CornerRadius="11"
                                     Background="#0D0F12"
@@ -396,6 +394,34 @@
                                     Drop="DropZone_Drop"
                                     MouseLeftButtonUp="DropZone_Click"
                                     Cursor="Hand">
+
+                                <Border.BorderBrush>
+                                    <SolidColorBrush Color="#30363C"/>
+                                </Border.BorderBrush>
+
+                                <Border.Triggers>
+                                    <EventTrigger RoutedEvent="MouseEnter">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <ColorAnimation
+                                                    Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
+                                                    To="#45D483"
+                                                    Duration="0:0:0.175"/>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+
+                                    <EventTrigger RoutedEvent="MouseLeave">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <ColorAnimation
+                                                    Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
+                                                    To="#30363C"
+                                                    Duration="0:0:0.21"/>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Border.Triggers>
 
                                 <Grid MinHeight="72">
                                     <Button x:Name="ClearFileButton"
