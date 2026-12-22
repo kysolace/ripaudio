@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>ripAudio</AssemblyName>
-    <RootNamespace>ripAUdio</RootNamespace>
+    <RootNamespace>ripAudio</RootNamespace>
     <Version>1.0.0</Version>
   </PropertyGroup>
   <!-- Put the official Windows tool binaries in the tools folder before publishing.
