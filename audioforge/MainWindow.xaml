@@ -3,113 +3,358 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ripAudio"
-        Height="Auto"
         Width="740"
         MinHeight="0"
         MinWidth="740"
         MaxHeight="704"
         MaxWidth="740"
         SizeToContent="Height"
-        WindowStyle="None" ResizeMode="NoResize" WindowState="Normal" WindowStartupLocation="CenterScreen" Background="{StaticResource Bg}" Foreground="#F3F5F6"
-        AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver">
+        AllowsTransparency="True"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowState="Normal"
+        WindowStartupLocation="CenterScreen"
+        Background="Transparent"
+        Foreground="#F3F5F6"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        DragOver="Window_DragOver">
+
     <Window.Resources>
         <Style x:Key="SectionTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,7"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,7"/>
         </Style>
+
         <Style x:Key="Hint" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="FontSize" Value="12"/>
         </Style>
+
         <Style x:Key="Field" TargetType="TextBox">
-            <Setter Property="Foreground" Value="#F4F5F6"/><Setter Property="Background" Value="{StaticResource Panel}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Stroke}"/><Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="14,12"/><Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#F4F5F6"/>
+            <Setter Property="Background" Value="{StaticResource Panel}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Stroke}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="CaretBrush" Value="#21C982"/>
         </Style>
+
+        <!-- Custom style for minimize and close buttons -->
+        <Style x:Key="WindowControlButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#F3F5F6"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#252A30"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#30363C"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
-        <Grid Margin="12">
-        <Border Padding="0">
+
+    <Grid>
+        <Border Background="{StaticResource Bg}"
+                CornerRadius="16"
+                ClipToBounds="True"
+                Padding="12">
+
             <Grid>
-                    <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                <Grid Grid.Row="0" Margin="0,0,0,10" Background="Transparent" PreviewMouseLeftButtonDown="Header_PreviewMouseLeftButtonDown">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <Grid Grid.Row="0"
+                      Margin="0,0,0,10"
+                      Background="Transparent"
+                      PreviewMouseLeftButtonDown="Header_PreviewMouseLeftButtonDown">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0"
+                                Orientation="Vertical"
+                                VerticalAlignment="Center">
+
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="rip"
                                        FontFamily="pack://application:,,,/Fonts/#Helvetica Neue LT"
                                        FontSize="29"
                                        FontWeight="Normal"/>
+
                             <TextBlock Text="Audio"
                                        FontFamily="pack://application:,,,/Fonts/#Helvetica Neue LT"
                                        FontSize="29"
                                        FontWeight="Normal"
                                        Foreground="{StaticResource Accent}"/>
                         </StackPanel>
+
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                            <Button x:Name="FromUrlTab" Content="From a URL" Style="{StaticResource ActionButton}" Padding="13,7" FontSize="11" Margin="0,0,8,0" Background="#123326" BorderBrush="{StaticResource Accent}" Click="FromUrlTab_Click"/>
-                            <Button x:Name="FromVideoTab" Content="From a video" Style="{StaticResource ActionButton}" Padding="13,7" FontSize="11" Click="FromVideoTab_Click"/>
+                            <Button x:Name="FromUrlTab"
+                                    Content="From a URL"
+                                    Style="{StaticResource ActionButton}"
+                                    Padding="13,7"
+                                    FontSize="11"
+                                    Margin="0,0,8,0"
+                                    Background="#123326"
+                                    BorderBrush="{StaticResource Accent}"
+                                    Click="FromUrlTab_Click"/>
+
+                            <Button x:Name="FromVideoTab"
+                                    Content="From a video"
+                                    Style="{StaticResource ActionButton}"
+                                    Padding="13,7"
+                                    FontSize="11"
+                                    Click="FromVideoTab_Click"/>
                         </StackPanel>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,2,0,0">
-                        <Button Content="—" Width="42" Height="30" Padding="0" FontSize="15" Margin="0,0,6,0" Style="{StaticResource ActionButton}" Click="MinimizeWindow_Click"/>
-                        <Button Content="×" Width="42" Height="30" Padding="0" FontSize="17" Style="{StaticResource ActionButton}" Click="CloseWindow_Click"/>
+
+                    <!-- Window controls -->
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Top"
+                                HorizontalAlignment="Right"
+                                Margin="0,2,0,0">
+
+                        <Button Content="—"
+                                Width="42"
+                                Height="30"
+                                FontSize="11"
+                                Margin="0,0,6,0"
+                                Style="{StaticResource WindowControlButton}"
+                                Click="MinimizeWindow_Click"/>
+
+                        <Button Content="×"
+                                Width="42"
+                                Height="30"
+                                FontSize="17"
+                                Style="{StaticResource WindowControlButton}"
+                                Click="CloseWindow_Click"/>
                     </StackPanel>
                 </Grid>
+
+                <!-- Main content -->
                 <Grid Grid.Row="1" VerticalAlignment="Stretch">
-                    <ScrollViewer x:Name="UrlPage" 
-                    VerticalAlignment="Top"
-                    VerticalScrollBarVisibility="Disabled" 
-                    HorizontalScrollBarVisibility="Disabled">
+
+                    <!-- URL page -->
+                    <ScrollViewer x:Name="UrlPage"
+                                  VerticalAlignment="Top"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  HorizontalScrollBarVisibility="Disabled">
+
                         <StackPanel>
-                            <Border Background="{StaticResource Panel}" CornerRadius="11" Padding="13,11" BorderBrush="{StaticResource Stroke}" BorderThickness="1" Margin="0,0,0,10">
+                            <Border Background="{StaticResource Panel}"
+                                    CornerRadius="11"
+                                    Padding="13,11"
+                                    BorderBrush="{StaticResource Stroke}"
+                                    BorderThickness="1"
+                                    Margin="0,0,0,10">
+
                                 <Grid>
-                                    <TextBox x:Name="UrlBox" Background="Transparent" BorderThickness="0" Padding="0" FontSize="15" Foreground="#F3F5F6" CaretBrush="{StaticResource Accent}" TextChanged="UrlBox_TextChanged"/>
-                                    <TextBlock x:Name="UrlPlaceholder" Text="Paste a link from YouTube, SoundCloud, Instagram Reels or TikTok" Foreground="#777F88" FontSize="14" IsHitTestVisible="False" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="UrlBox"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             Padding="0"
+                                             FontSize="15"
+                                             Foreground="#F3F5F6"
+                                             CaretBrush="{StaticResource Accent}"
+                                             TextChanged="UrlBox_TextChanged"/>
+
+                                    <TextBlock x:Name="UrlPlaceholder"
+                                               Text="Paste a link from YouTube, SoundCloud, Instagram Reels or TikTok"
+                                               Foreground="#777F88"
+                                               FontSize="14"
+                                               IsHitTestVisible="False"
+                                               VerticalAlignment="Center"/>
                                 </Grid>
                             </Border>
+
                             <StackPanel Margin="0,0,0,10">
-                                <Border BorderBrush="Transparent" BorderThickness="0" CornerRadius="10" Padding="10" Margin="0,0,0,8">
+
+                                <!-- URL MP3 -->
+                                <Border BorderBrush="Transparent"
+                                        BorderThickness="0"
+                                        CornerRadius="10"
+                                        Padding="10"
+                                        Margin="0,0,0,8">
+
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
                                         <StackPanel Grid.Column="0">
-                                            <TextBlock Text="MP3" FontSize="18" FontWeight="Normal"/>
-                                            <TextBlock Text="Bitrate (kbps)" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                                            <TextBlock Text="MP3"
+                                                       FontSize="18"
+                                                       FontWeight="Normal"/>
+
+                                            <TextBlock Text="Bitrate (kbps)"
+                                                       Foreground="{StaticResource Muted}"
+                                                       FontSize="10"
+                                                       FontWeight="SemiBold"
+                                                       Margin="0,0,0,5"/>
+
                                             <UniformGrid Columns="5" HorizontalAlignment="Left">
-                                                <Button x:Name="Url320Button" Content="320" Style="{StaticResource ActionButton}" Padding="8,6" FontSize="11" Margin="2" Background="#123326" BorderBrush="{StaticResource Accent}" Click="UrlBitrate_Click" Tag="320"/>
-                                                <Button x:Name="Url256Button" Content="256" Style="{StaticResource ActionButton}" Padding="8,6" FontSize="11" Margin="2" Click="UrlBitrate_Click" Tag="256"/>
-                                                <Button x:Name="Url192Button" Content="192" Style="{StaticResource ActionButton}" Padding="8,6" FontSize="11" Margin="2" Click="UrlBitrate_Click" Tag="192"/>
-                                                <Button x:Name="Url128Button" Content="128" Style="{StaticResource ActionButton}" Padding="8,6" FontSize="11" Margin="2" Click="UrlBitrate_Click" Tag="128"/>
-                                                <Button x:Name="Url96Button" Content="96" Style="{StaticResource ActionButton}" Padding="8,6" FontSize="11" Margin="2" Click="UrlBitrate_Click" Tag="96"/>
+                                                <Button x:Name="Url320Button"
+                                                        Content="320"
+                                                        Style="{StaticResource ActionButton}"
+                                                        Padding="8,6"
+                                                        FontSize="11"
+                                                        Margin="2"
+                                                        Background="#123326"
+                                                        BorderBrush="{StaticResource Accent}"
+                                                        Click="UrlBitrate_Click"
+                                                        Tag="320"/>
+
+                                                <Button x:Name="Url256Button"
+                                                        Content="256"
+                                                        Style="{StaticResource ActionButton}"
+                                                        Padding="8,6"
+                                                        FontSize="11"
+                                                        Margin="2"
+                                                        Click="UrlBitrate_Click"
+                                                        Tag="256"/>
+
+                                                <Button x:Name="Url192Button"
+                                                        Content="192"
+                                                        Style="{StaticResource ActionButton}"
+                                                        Padding="8,6"
+                                                        FontSize="11"
+                                                        Margin="2"
+                                                        Click="UrlBitrate_Click"
+                                                        Tag="192"/>
+
+                                                <Button x:Name="Url128Button"
+                                                        Content="128"
+                                                        Style="{StaticResource ActionButton}"
+                                                        Padding="8,6"
+                                                        FontSize="11"
+                                                        Margin="2"
+                                                        Click="UrlBitrate_Click"
+                                                        Tag="128"/>
+
+                                                <Button x:Name="Url96Button"
+                                                        Content="96"
+                                                        Style="{StaticResource ActionButton}"
+                                                        Padding="8,6"
+                                                        FontSize="11"
+                                                        Margin="2"
+                                                        Click="UrlBitrate_Click"
+                                                        Tag="96"/>
                                             </UniformGrid>
                                         </StackPanel>
-                                        <Button Grid.Column="1" x:Name="DownloadMp3Button" Content="Download MP3" Style="{StaticResource ActionButton}" Width="170" Height="42" VerticalAlignment="Center" Margin="16,0,0,0" Click="DownloadMp3_Click"/>
+
+                                        <Button Grid.Column="1"
+                                                x:Name="DownloadMp3Button"
+                                                Content="Download MP3"
+                                                Style="{StaticResource ActionButton}"
+                                                Width="170"
+                                                Height="42"
+                                                VerticalAlignment="Center"
+                                                Margin="16,0,0,0"
+                                                Click="DownloadMp3_Click"/>
                                     </Grid>
                                 </Border>
-                                <Border BorderBrush="Transparent" BorderThickness="0" CornerRadius="10" Padding="10">
+
+                                <!-- URL WAV -->
+                                <Border BorderBrush="Transparent"
+                                        BorderThickness="0"
+                                        CornerRadius="10"
+                                        Padding="10">
+
                                     <Grid>
                                         <StackPanel>
-                                            <TextBlock Text="WAV" FontSize="18" FontWeight="Normal"/>
-                                            <TextBlock Text="Uncompressed PCM" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0"/>
+                                            <TextBlock Text="WAV"
+                                                       FontSize="18"
+                                                       FontWeight="Normal"/>
+
+                                            <TextBlock Text="Uncompressed PCM"
+                                                       Foreground="{StaticResource Muted}"
+                                                       FontSize="11"
+                                                       Margin="0,2,0,0"/>
                                         </StackPanel>
-                                        <Button x:Name="DownloadWavButton" Content="Download WAV" Style="{StaticResource ActionButton}" Width="170" Height="42" HorizontalAlignment="Right" VerticalAlignment="Center" Click="DownloadWav_Click"/>
+
+                                        <Button x:Name="DownloadWavButton"
+                                                Content="Download WAV"
+                                                Style="{StaticResource ActionButton}"
+                                                Width="170"
+                                                Height="42"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Click="DownloadWav_Click"/>
                                     </Grid>
                                 </Border>
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
-                    <ScrollViewer x:Name="VideoPage" Visibility="Collapsed" 
-                    VerticalScrollBarVisibility="Disabled" 
-                    VerticalAlignment="Top"
-                    HorizontalScrollBarVisibility="Disabled">
+
+                    <!-- Video page -->
+                    <ScrollViewer x:Name="VideoPage"
+                                  Visibility="Collapsed"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  VerticalAlignment="Top"
+                                  HorizontalScrollBarVisibility="Disabled">
+
                         <StackPanel>
-                            <Border x:Name="DropZone" BorderBrush="#30363C" BorderThickness="1" CornerRadius="11" Background="#0D0F12" Padding="9" AllowDrop="True" DragOver="DropZone_DragOver" Drop="DropZone_Drop" MouseLeftButtonUp="DropZone_Click" Cursor="Hand">
+                            <Border x:Name="DropZone"
+                                    BorderBrush="#30363C"
+                                    BorderThickness="1"
+                                    CornerRadius="11"
+                                    Background="#0D0F12"
+                                    Padding="9"
+                                    AllowDrop="True"
+                                    DragOver="DropZone_DragOver"
+                                    Drop="DropZone_Drop"
+                                    MouseLeftButtonUp="DropZone_Click"
+                                    Cursor="Hand">
+
                                 <Grid MinHeight="72">
-                                    <Button x:Name="ClearFileButton" Content="Clear" Visibility="Collapsed" Style="{StaticResource ActionButton}" HorizontalAlignment="Left" VerticalAlignment="Top" Padding="9,5" FontSize="10" Click="ClearFile_Click" Panel.ZIndex="1"/>
-                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Grid Width="34" Height="30" HorizontalAlignment="Center">
+                                    <Button x:Name="ClearFileButton"
+                                            Content="Clear"
+                                            Visibility="Collapsed"
+                                            Style="{StaticResource ActionButton}"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Top"
+                                            Padding="9,5"
+                                            FontSize="10"
+                                            Click="ClearFile_Click"
+                                            Panel.ZIndex="1"/>
+
+                                    <StackPanel HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+
+                                        <Grid Width="34"
+                                              Height="30"
+                                              HorizontalAlignment="Center">
+
                                             <Path Data="M17,19 L17,4 M10,11 L17,4 L24,11"
                                                   Stroke="#AEB5BC"
                                                   StrokeThickness="2.3"
@@ -117,6 +362,7 @@
                                                   StrokeEndLineCap="Round"
                                                   StrokeLineJoin="Round"
                                                   Fill="Transparent"/>
+
                                             <Path Data="M5,20 L5,25 Q5,27 7,27 L27,27 Q29,27 29,25 L29,20"
                                                   Stroke="#AEB5BC"
                                                   StrokeThickness="2.3"
@@ -125,48 +371,169 @@
                                                   StrokeLineJoin="Round"
                                                   Fill="Transparent"/>
                                         </Grid>
-                                        <TextBlock x:Name="DropLabel" Text="Drop a video file here or click to browse" TextTrimming="CharacterEllipsis" MaxWidth="650" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,8,0,5"/>
-                                        <TextBlock Text="MP4, MKV, MOV, AVI, WebM and other FFmpeg-supported formats" Foreground="{StaticResource Muted}" FontSize="11" HorizontalAlignment="Center"/>
+
+                                        <TextBlock x:Name="DropLabel"
+                                                   Text="Drop a video file here or click to browse"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MaxWidth="650"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center"
+                                                   Margin="0,8,0,5"/>
+
+                                        <TextBlock Text="MP4, MKV, MOV, AVI, WebM and other FFmpeg-supported formats"
+                                                   Foreground="{StaticResource Muted}"
+                                                   FontSize="11"
+                                                   HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
+
                             <StackPanel Margin="0,8,0,0">
-                                <Border BorderBrush="Transparent" BorderThickness="0" CornerRadius="10" Padding="10" Margin="0,0,0,8">
+
+                                <!-- Video MP3 -->
+                                <Border BorderBrush="Transparent"
+                                        BorderThickness="0"
+                                        CornerRadius="10"
+                                        Padding="10"
+                                        Margin="0,0,0,8">
+
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
                                         <StackPanel Grid.Column="0">
-                                            <TextBlock Text="MP3" FontSize="18" FontWeight="Normal"/>
-                                            <TextBlock Text="Bitrate (kbps)" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                                            <TextBlock Text="MP3"
+                                                       FontSize="18"
+                                                       FontWeight="Normal"/>
+
+                                            <TextBlock Text="Bitrate (kbps)"
+                                                       Foreground="{StaticResource Muted}"
+                                                       FontSize="10"
+                                                       FontWeight="SemiBold"
+                                                       Margin="0,0,0,5"/>
+
                                             <UniformGrid Columns="5" HorizontalAlignment="Left">
-                                                <Button x:Name="Video320Button" Content="320" Style="{StaticResource ActionButton}" Padding="8,6" FontSize="11" Margin="2" Background="#123326" BorderBrush="{StaticResource Accent}" Click="VideoBitrate_Click" Tag="320"/>
-                                                <Button x:Name="Video256Button" Content="256" Style="{StaticResource ActionButton}" Padding="8,6" FontSize="11" Margin="2" Click="VideoBitrate_Click" Tag="256"/>
-                                                <Button x:Name="Video192Button" Content="192" Style="{StaticResource ActionButton}" Padding="8,6" FontSize="11" Margin="2" Click="VideoBitrate_Click" Tag="192"/>
-                                                <Button x:Name="Video128Button" Content="128" Style="{StaticResource ActionButton}" Padding="8,6" FontSize="11" Margin="2" Click="VideoBitrate_Click" Tag="128"/>
-                                                <Button x:Name="Video96Button" Content="96" Style="{StaticResource ActionButton}" Padding="8,6" FontSize="11" Margin="2" Click="VideoBitrate_Click" Tag="96"/>
+                                                <Button x:Name="Video320Button"
+                                                        Content="320"
+                                                        Style="{StaticResource ActionButton}"
+                                                        Padding="8,6"
+                                                        FontSize="11"
+                                                        Margin="2"
+                                                        Background="#123326"
+                                                        BorderBrush="{StaticResource Accent}"
+                                                        Click="VideoBitrate_Click"
+                                                        Tag="320"/>
+
+                                                <Button x:Name="Video256Button"
+                                                        Content="256"
+                                                        Style="{StaticResource ActionButton}"
+                                                        Padding="8,6"
+                                                        FontSize="11"
+                                                        Margin="2"
+                                                        Click="VideoBitrate_Click"
+                                                        Tag="256"/>
+
+                                                <Button x:Name="Video192Button"
+                                                        Content="192"
+                                                        Style="{StaticResource ActionButton}"
+                                                        Padding="8,6"
+                                                        FontSize="11"
+                                                        Margin="2"
+                                                        Click="VideoBitrate_Click"
+                                                        Tag="192"/>
+
+                                                <Button x:Name="Video128Button"
+                                                        Content="128"
+                                                        Style="{StaticResource ActionButton}"
+                                                        Padding="8,6"
+                                                        FontSize="11"
+                                                        Margin="2"
+                                                        Click="VideoBitrate_Click"
+                                                        Tag="128"/>
+
+                                                <Button x:Name="Video96Button"
+                                                        Content="96"
+                                                        Style="{StaticResource ActionButton}"
+                                                        Padding="8,6"
+                                                        FontSize="11"
+                                                        Margin="2"
+                                                        Click="VideoBitrate_Click"
+                                                        Tag="96"/>
                                             </UniformGrid>
                                         </StackPanel>
-                                        <Button Grid.Column="1" x:Name="ConvertMp3Button" Content="Save MP3" Style="{StaticResource ActionButton}" Width="170" Height="42" VerticalAlignment="Center" Margin="16,0,0,0" Click="ConvertMp3_Click"/>
+
+                                        <Button Grid.Column="1"
+                                                x:Name="ConvertMp3Button"
+                                                Content="Save MP3"
+                                                Style="{StaticResource ActionButton}"
+                                                Width="170"
+                                                Height="42"
+                                                VerticalAlignment="Center"
+                                                Margin="16,0,0,0"
+                                                Click="ConvertMp3_Click"/>
                                     </Grid>
                                 </Border>
-                                <Border BorderBrush="Transparent" BorderThickness="0" CornerRadius="10" Padding="10">
+
+                                <!-- Video WAV -->
+                                <Border BorderBrush="Transparent"
+                                        BorderThickness="0"
+                                        CornerRadius="10"
+                                        Padding="10">
+
                                     <Grid>
                                         <StackPanel>
-                                            <TextBlock Text="WAV" FontSize="18" FontWeight="Normal"/>
-                                            <TextBlock Text="Uncompressed PCM" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0"/>
+                                            <TextBlock Text="WAV"
+                                                       FontSize="18"
+                                                       FontWeight="Normal"/>
+
+                                            <TextBlock Text="Uncompressed PCM"
+                                                       Foreground="{StaticResource Muted}"
+                                                       FontSize="11"
+                                                       Margin="0,2,0,0"/>
                                         </StackPanel>
-                                        <Button x:Name="ConvertWavButton" Content="Save WAV" Style="{StaticResource ActionButton}" Width="170" Height="42" HorizontalAlignment="Right" VerticalAlignment="Center" Click="ConvertWav_Click"/>
+
+                                        <Button x:Name="ConvertWavButton"
+                                                Content="Save WAV"
+                                                Style="{StaticResource ActionButton}"
+                                                Width="170"
+                                                Height="42"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Click="ConvertWav_Click"/>
                                     </Grid>
                                 </Border>
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
+
+                <!-- Status and progress -->
                 <StackPanel Grid.Row="2" Margin="0,7,0,0">
                     <DockPanel Margin="0,0,0,8">
-                        <TextBlock Text="Status" Foreground="#8E969E" FontSize="10" FontWeight="SemiBold" DockPanel.Dock="Left"/>
-                        <TextBlock x:Name="StatusText" Text="Ready" Foreground="{StaticResource Accent}" FontSize="11" HorizontalAlignment="Right"/>
+                        <TextBlock Text="Status"
+                                   Foreground="#8E969E"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   DockPanel.Dock="Left"/>
+
+                        <TextBlock x:Name="StatusText"
+                                   Text="Ready"
+                                   Foreground="{StaticResource Accent}"
+                                   FontSize="11"
+                                   HorizontalAlignment="Right"/>
                     </DockPanel>
-                    <ProgressBar x:Name="Progress" Height="5" Minimum="0" Maximum="100" Value="0" Background="#252A30" Foreground="{StaticResource Accent}" BorderThickness="0"/>
+
+                    <ProgressBar x:Name="Progress"
+                                 Height="5"
+                                 Minimum="0"
+                                 Maximum="100"
+                                 Value="0"
+                                 Background="#252A30"
+                                 Foreground="{StaticResource Accent}"
+                                 BorderThickness="0"/>
                 </StackPanel>
             </Grid>
         </Border>
