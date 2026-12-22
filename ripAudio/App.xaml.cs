@@ -1,5 +1,5 @@
 using System.Windows;
 
-namespace AudioForge;
+namespace ripAudio;
 
 public partial class App : Application { }
