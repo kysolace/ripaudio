@@ -1,4 +1,3 @@
-
 using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
@@ -19,8 +18,8 @@ public partial class MainWindow : Window
     private CancellationTokenSource? _operationCts;
     private bool _busy;
     private int _urlBitrate = 320;
-    private int _videoBitrate = 320;private string _outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "ripAudio");
-    
+    private int _videoBitrate = 320; private string _outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "ripAudio");
+
     private string OutputDirectory => _outputDirectory;
     private string SettingsFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "anyMP3", "settings.json");
 
@@ -30,18 +29,19 @@ public partial class MainWindow : Window
     }
 
     public MainWindow()
-{
-    InitializeComponent();
-    LoadSettings();
-    Directory.CreateDirectory(OutputDirectory);
-    UpdateBitrateButtons(true);
-    UpdateBitrateButtons(false);
+    {
+        InitializeComponent();
+        DataObject.AddPastingHandler(UrlBox, UrlBox_Pasting);
+        LoadSettings();
+        Directory.CreateDirectory(OutputDirectory);
+        UpdateBitrateButtons(true);
+        UpdateBitrateButtons(false);
 
         _ = MediaToolUpdater.CheckForUpdatesAsync();
 
-    // Check for independent media-tool updates in the background.
-    _ = ToolUpdater.CheckAndUpdateAsync();
-}
+        // Check for independent media-tool updates in the background.
+        _ = ToolUpdater.CheckAndUpdateAsync();
+    }
 
     private void FromUrlTab_Click(object sender, RoutedEventArgs e) => ShowPage(true);
     private void FromVideoTab_Click(object sender, RoutedEventArgs e) => ShowPage(false);
@@ -64,6 +64,34 @@ public partial class MainWindow : Window
     {
         if (UrlPlaceholder is not null)
             UrlPlaceholder.Visibility = string.IsNullOrEmpty(UrlBox.Text) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void PasteButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (!Clipboard.ContainsText()) return;
+
+            UrlBox.Text = Clipboard.GetText().Trim();
+            UrlBox.Focus();
+            ShowLinkStart();
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            StatusText.Text = "Clipboard is busy, try again";
+        }
+    }
+
+    // Ctrl+V and right-click paste: wait until the text is in, then scroll back.
+    private void UrlBox_Pasting(object sender, DataObjectPastingEventArgs e) =>
+        Dispatcher.BeginInvoke(
+            new Action(ShowLinkStart),
+            System.Windows.Threading.DispatcherPriority.Background);
+
+    private void ShowLinkStart()
+    {
+        UrlBox.CaretIndex = 0;
+        UrlBox.ScrollToHome();
     }
 
     private static readonly object ToolExtractLock = new();
@@ -647,7 +675,7 @@ public partial class MainWindow : Window
                 : new SolidColorBrush(Color.FromRgb(23, 26, 30));
 
             button.BorderBrush = isSelected
-                ? new SolidColorBrush(Color.FromRgb(33, 201, 130))
+                ? (Brush)FindResource("Accent")
                 : new SolidColorBrush(Color.FromRgb(48, 54, 60));
 
             button.BorderThickness = new Thickness(1);
@@ -670,6 +698,7 @@ public partial class MainWindow : Window
     private void SetControlsEnabled(bool enabled)
     {
         UrlBox.IsEnabled = enabled;
+        PasteButton.IsEnabled = enabled;
         DownloadMp3Button.IsEnabled = enabled;
         DownloadWavButton.IsEnabled = enabled;
         ConvertMp3Button.IsEnabled = enabled;
