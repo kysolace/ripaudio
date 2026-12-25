@@ -98,7 +98,7 @@
 
                             <!-- Animated green outline overlay -->
                             <Border x:Name="HoverOutline"
-                                    BorderBrush="{StaticResource Highlight}"
+                                    BorderBrush="{StaticResource Accent}"
                                     BorderThickness="1"
                                     CornerRadius="9"
                                     Opacity="0"
@@ -177,6 +177,34 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Button inside a merged, sliding button group -->
+        <Style x:Key="SegmentButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <!-- Keeps the whole button clickable -->
+                            <Border Background="{TemplateBinding Background}"/>
+                            <Border x:Name="Hover"
+                                    Background="#14FFFFFF"
+                                    CornerRadius="9"
+                                    Opacity="0"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Opacity" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid>
@@ -226,26 +254,44 @@
                                        Foreground="{StaticResource Accent}"/>
                         </StackPanel>
 
-                        <StackPanel Orientation="Horizontal" 
-                                    HorizontalAlignment="Center"
-                                    Margin="0,8,0,0">
-                            <Button x:Name="FromUrlTab"
-                                    Content="From URL"
-                                    Style="{StaticResource GreenHoverButton}"
-                                    Padding="13,7"
-                                    FontSize="11"
-                                    Margin="0,0,8,0"
-                                    Background="#123326"
-                                    BorderBrush="{StaticResource Accent}"
-                                    Click="FromUrlTab_Click"/>
+                        <Border Background="{StaticResource Panel}"
+                                BorderBrush="{StaticResource Stroke}"
+                                BorderThickness="1"
+                                CornerRadius="11"
+                                Padding="2"
+                                HorizontalAlignment="Center"
+                                Margin="0,8,0,0">
+                            <Grid Width="220" Height="29">
+                                <!-- Green highlight: half the width, slides across -->
+                                <Border Width="110"
+                                        HorizontalAlignment="Left"
+                                        Background="#123326"
+                                        BorderBrush="{StaticResource Accent}"
+                                        BorderThickness="1"
+                                        CornerRadius="9">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform x:Name="TabPillShift"/>
+                                    </Border.RenderTransform>
+                                </Border>
 
-                            <Button x:Name="FromVideoTab"
-                                    Content="From local video"
-                                    Style="{StaticResource GreenHoverButton}"
-                                    Padding="13,7"
-                                    FontSize="11"
-                                    Click="FromVideoTab_Click"/>
-                        </StackPanel>
+                                <UniformGrid Columns="2">
+                                    <Button x:Name="FromUrlTab"
+                                            Content="From URL"
+                                            Style="{StaticResource SegmentButton}"
+                                            Padding="0"
+                                            FontSize="11"
+                                            Click="FromUrlTab_Click"/>
+
+                                    <Button x:Name="FromVideoTab"
+                                            Content="From local video"
+                                            Style="{StaticResource SegmentButton}"
+                                            Padding="0"
+                                            FontSize="11"
+                                            Opacity="0.6"
+                                            Click="FromVideoTab_Click"/>
+                                </UniformGrid>
+                            </Grid>
+                        </Border>
                     </StackPanel>
 
                     <!-- Window controls -->
@@ -363,54 +409,65 @@
                                                        FontWeight="Regular"
                                                        Margin="0,0,0,5"/>
 
-                                            <UniformGrid Columns="5" HorizontalAlignment="Center">
-                                                <Button x:Name="Url320Button"
-                                                        Content="320"
-                                                        Style="{StaticResource GreenHoverButton}"
-                                                        Padding="8,6"
-                                                        FontSize="11"
-                                                        Margin="2"
-                                                        Background="#123326"
-                                                        BorderBrush="{StaticResource Accent}"
-                                                        Click="UrlBitrate_Click"
-                                                        Tag="320"/>
+                                            <Border x:Name="UrlBitrateStrip"
+                                                    Background="{StaticResource Panel}"
+                                                    BorderBrush="{StaticResource Stroke}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="11"
+                                                    Padding="2"
+                                                    HorizontalAlignment="Center">
+                                                <Grid Width="220" Height="29">
+                                                    <!-- Green highlight: one button wide, slides across -->
+                                                    <Border Width="44"
+                                                            HorizontalAlignment="Left"
+                                                            Background="#123326"
+                                                            BorderBrush="{StaticResource Accent}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="9">
+                                                        <Border.RenderTransform>
+                                                            <TranslateTransform x:Name="UrlBitrateShift"/>
+                                                        </Border.RenderTransform>
+                                                    </Border>
 
-                                                <Button x:Name="Url256Button"
-                                                        Content="256"
-                                                        Style="{StaticResource GreenHoverButton}"
-                                                        Padding="8,6"
-                                                        FontSize="11"
-                                                        Margin="2"
-                                                        Click="UrlBitrate_Click"
-                                                        Tag="256"/>
-
-                                                <Button x:Name="Url192Button"
-                                                        Content="192"
-                                                        Style="{StaticResource GreenHoverButton}"
-                                                        Padding="8,6"
-                                                        FontSize="11"
-                                                        Margin="2"
-                                                        Click="UrlBitrate_Click"
-                                                        Tag="192"/>
-
-                                                <Button x:Name="Url128Button"
-                                                        Content="128"
-                                                        Style="{StaticResource GreenHoverButton}"
-                                                        Padding="8,6"
-                                                        FontSize="11"
-                                                        Margin="2"
-                                                        Click="UrlBitrate_Click"
-                                                        Tag="128"/>
-
-                                                <Button x:Name="Url96Button"
-                                                        Content="96"
-                                                        Style="{StaticResource GreenHoverButton}"
-                                                        Padding="8,6"
-                                                        FontSize="11"
-                                                        Margin="2"
-                                                        Click="UrlBitrate_Click"
-                                                        Tag="96"/>
-                                            </UniformGrid>
+                                                    <UniformGrid Columns="5">
+                                                        <Button x:Name="Url320Button"
+                                                                Content="320"
+                                                                Style="{StaticResource SegmentButton}"
+                                                                Padding="0"
+                                                                FontSize="11"
+                                                                Click="UrlBitrate_Click"
+                                                                Tag="320"/>
+                                                        <Button x:Name="Url256Button"
+                                                                Content="256"
+                                                                Style="{StaticResource SegmentButton}"
+                                                                Padding="0"
+                                                                FontSize="11"
+                                                                Click="UrlBitrate_Click"
+                                                                Tag="256"/>
+                                                        <Button x:Name="Url192Button"
+                                                                Content="192"
+                                                                Style="{StaticResource SegmentButton}"
+                                                                Padding="0"
+                                                                FontSize="11"
+                                                                Click="UrlBitrate_Click"
+                                                                Tag="192"/>
+                                                        <Button x:Name="Url128Button"
+                                                                Content="128"
+                                                                Style="{StaticResource SegmentButton}"
+                                                                Padding="0"
+                                                                FontSize="11"
+                                                                Click="UrlBitrate_Click"
+                                                                Tag="128"/>
+                                                        <Button x:Name="Url96Button"
+                                                                Content="96"
+                                                                Style="{StaticResource SegmentButton}"
+                                                                Padding="0"
+                                                                FontSize="11"
+                                                                Click="UrlBitrate_Click"
+                                                                Tag="96"/>
+                                                    </UniformGrid>
+                                                </Grid>
+                                            </Border>
                                             <Button
                                                 x:Name="DownloadMp3Button"
                                                 Content="Save as MP3"
@@ -466,110 +523,117 @@
 
                     <!-- Video page -->
                     <ScrollViewer x:Name="VideoPage"
+                                  Margin="0,-7,-7,0"
                                   Visibility="Collapsed"
                                   VerticalScrollBarVisibility="Disabled"
                                   VerticalAlignment="Top"
                                   HorizontalScrollBarVisibility="Disabled">
 
-                        <StackPanel>
-                            <Border x:Name="DropZone"
-                                    BorderThickness="1"
-                                    CornerRadius="9"
-                                    Background="#0D0F12"
-                                    Padding="9"
-                                    AllowDrop="True"
-                                    DragOver="DropZone_DragOver"
-                                    Drop="DropZone_Drop"
-                                    MouseLeftButtonUp="DropZone_Click"
-                                    Cursor="Hand">
+                        <StackPanel Margin="0,7,7,0">
+                            <Grid>
+                                <Border x:Name="DropZone"
+                                        BorderThickness="1"
+                                        CornerRadius="9"
+                                        Padding="9"
+                                        AllowDrop="True"
+                                        DragOver="DropZone_DragOver"
+                                        Drop="DropZone_Drop"
+                                        MouseLeftButtonUp="DropZone_Click"
+                                        Cursor="Hand">
 
-                                <Border.BorderBrush>
-                                    <SolidColorBrush Color="#30363C"/>
-                                </Border.BorderBrush>
+                                    <Border.BorderBrush>
+                                        <SolidColorBrush Color="#30363C"/>
+                                    </Border.BorderBrush>
 
-                                <Border.Triggers>
-                                    <EventTrigger RoutedEvent="MouseEnter">
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <ColorAnimation
-                                                    Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
-                                                    To="#C9CDD2"
-                                                    Duration="0:0:0.175"/>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
+                                    <!-- Same static grey hover as the sliding buttons -->
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#0D0F12"/>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <!-- #14FFFFFF blended over #0D0F12 -->
+                                                    <Setter Property="Background" Value="#202224"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
 
-                                    <EventTrigger RoutedEvent="MouseLeave">
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <ColorAnimation
-                                                    Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
-                                                    To="#30363C"
-                                                    Duration="0:0:0.21"/>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Border.Triggers>
+                                    <Grid MinHeight="72">
+                                        <StackPanel HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center">
 
-                                <Grid MinHeight="72">
-                                    <Button x:Name="ClearFileButton"
-                                            Content="Clear"
-                                            Visibility="Collapsed"
-                                            Style="{StaticResource GreenHoverButton}"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Top"
-                                            Padding="8,6"
-                                            FontSize="10"
-                                            Click="ClearFile_Click"
-                                            Panel.ZIndex="1"/>
+                                            <Grid Width="34"
+                                                  Height="30"
+                                                  HorizontalAlignment="Center">
 
-                                    <StackPanel HorizontalAlignment="Center"
-                                                VerticalAlignment="Center">
+                                                <!-- Icon size: 1 = original -->
+                                                <Grid.LayoutTransform>
+                                                    <ScaleTransform ScaleX="0.75" ScaleY="0.75"/>
+                                                </Grid.LayoutTransform>
 
-                                        <Grid Width="34"
-                                              Height="30"
-                                              HorizontalAlignment="Center">
+                                                <Path Data="M17,19 L17,4 M10,11 L17,4 L24,11"
+                                                      Stroke="#AEB5BC"
+                                                      StrokeThickness="1.33"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"
+                                                      StrokeLineJoin="Round"
+                                                      Fill="Transparent"/>
 
-                                            <!-- Icon size: 1 = original -->
-                                            <Grid.LayoutTransform>
-                                                <ScaleTransform ScaleX="0.75" ScaleY="0.75"/>
-                                            </Grid.LayoutTransform>
+                                                <Path Data="M5,20 L5,25 Q5,27 7,27 L27,27 Q29,27 29,25 L29,20"
+                                                      Stroke="#AEB5BC"
+                                                      StrokeThickness="1.33"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"
+                                                      StrokeLineJoin="Round"
+                                                      Fill="Transparent"/>
+                                            </Grid>
 
-                                            <Path Data="M17,19 L17,4 M10,11 L17,4 L24,11"
-                                                  Stroke="#AEB5BC"
-                                                  StrokeThickness="1.33"
-                                                  StrokeStartLineCap="Round"
-                                                  StrokeEndLineCap="Round"
-                                                  StrokeLineJoin="Round"
-                                                  Fill="Transparent"/>
+                                            <TextBlock x:Name="DropLabel"
+                                                       Text="Drop video here or click to browse"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxWidth="650"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center"
+                                                       Margin="0,8,0,5"/>
 
-                                            <Path Data="M5,20 L5,25 Q5,27 7,27 L27,27 Q29,27 29,25 L29,20"
-                                                  Stroke="#AEB5BC"
-                                                  StrokeThickness="1.33"
-                                                  StrokeStartLineCap="Round"
-                                                  StrokeEndLineCap="Round"
-                                                  StrokeLineJoin="Round"
-                                                  Fill="Transparent"/>
-                                        </Grid>
+                                            <TextBlock Text="MP4, MKV, MOV, AVI, WebM &amp; any other FFmpeg supported formats"
+                                                       Foreground="{StaticResource Muted}"
+                                                       FontSize="10"
+                                                       HorizontalAlignment="Center"
+                                                       TextWrapping="Wrap"
+                                                       TextAlignment="Center"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
 
-                                        <TextBlock x:Name="DropLabel"
-                                                   Text="Drop video here or click to browse"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   MaxWidth="650"
-                                                   FontSize="14"
-                                                   FontWeight="SemiBold"
-                                                   HorizontalAlignment="Center"
-                                                   Margin="0,8,0,5"/>
-
-                                        <TextBlock Text="MP4, MKV, MOV, AVI, WebM &amp; any other FFmpeg supported formats"
-                                                   Foreground="{StaticResource Muted}"
-                                                   FontSize="10"
-                                                   HorizontalAlignment="Center"
-                                                   TextWrapping="Wrap"
-                                                   TextAlignment="Center"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
+                                <!-- Clear file: red badge on the drop zone's corner -->
+                                <Button x:Name="ClearFileButton"
+                                        Visibility="Collapsed"
+                                        IsEnabled="{Binding IsEnabled, ElementName=DropZone}"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Top"
+                                        Width="13"
+                                        Height="13"
+                                        Margin="0,-6.5,-4.5,0"
+                                        Cursor="Hand"
+                                        ToolTip="Clear"
+                                        FocusVisualStyle="{x:Null}"
+                                        Click="ClearFile_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid>
+                                                <Ellipse Fill="#ED1C24"/>
+                                                <Path Data="M4.25,4.25 L8.75,8.75 M8.75,4.25 L4.25,8.75"
+                                                      Stroke="White"
+                                                      StrokeThickness="1.4"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"/>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
 
                             <StackPanel Margin="0,8,0,0">
 
@@ -603,54 +667,65 @@
                                                        FontWeight="Regular"
                                                        Margin="0,0,0,5"/>
 
-                                            <UniformGrid Columns="5" HorizontalAlignment="Center">
-                                                <Button x:Name="Video320Button"
-                                                        Content="320"
-                                                        Style="{StaticResource GreenHoverButton}"
-                                                        Padding="8,6"
-                                                        FontSize="11"
-                                                        Margin="2"
-                                                        Background="#123326"
-                                                        BorderBrush="{StaticResource Accent}"
-                                                        Click="VideoBitrate_Click"
-                                                        Tag="320"/>
+                                            <Border x:Name="VideoBitrateStrip"
+                                                    Background="{StaticResource Panel}"
+                                                    BorderBrush="{StaticResource Stroke}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="11"
+                                                    Padding="2"
+                                                    HorizontalAlignment="Center">
+                                                <Grid Width="220" Height="29">
+                                                    <!-- Green highlight: one button wide, slides across -->
+                                                    <Border Width="44"
+                                                            HorizontalAlignment="Left"
+                                                            Background="#123326"
+                                                            BorderBrush="{StaticResource Accent}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="9">
+                                                        <Border.RenderTransform>
+                                                            <TranslateTransform x:Name="VideoBitrateShift"/>
+                                                        </Border.RenderTransform>
+                                                    </Border>
 
-                                                <Button x:Name="Video256Button"
-                                                        Content="256"
-                                                        Style="{StaticResource GreenHoverButton}"
-                                                        Padding="8,6"
-                                                        FontSize="11"
-                                                        Margin="2"
-                                                        Click="VideoBitrate_Click"
-                                                        Tag="256"/>
-
-                                                <Button x:Name="Video192Button"
-                                                        Content="192"
-                                                        Style="{StaticResource GreenHoverButton}"
-                                                        Padding="8,6"
-                                                        FontSize="11"
-                                                        Margin="2"
-                                                        Click="VideoBitrate_Click"
-                                                        Tag="192"/>
-
-                                                <Button x:Name="Video128Button"
-                                                        Content="128"
-                                                        Style="{StaticResource GreenHoverButton}"
-                                                        Padding="8,6"
-                                                        FontSize="11"
-                                                        Margin="2"
-                                                        Click="VideoBitrate_Click"
-                                                        Tag="128"/>
-
-                                                <Button x:Name="Video96Button"
-                                                        Content="96"
-                                                        Style="{StaticResource GreenHoverButton}"
-                                                        Padding="8,6"
-                                                        FontSize="11"
-                                                        Margin="2"
-                                                        Click="VideoBitrate_Click"
-                                                        Tag="96"/>
-                                            </UniformGrid>
+                                                    <UniformGrid Columns="5">
+                                                        <Button x:Name="Video320Button"
+                                                                Content="320"
+                                                                Style="{StaticResource SegmentButton}"
+                                                                Padding="0"
+                                                                FontSize="11"
+                                                                Click="VideoBitrate_Click"
+                                                                Tag="320"/>
+                                                        <Button x:Name="Video256Button"
+                                                                Content="256"
+                                                                Style="{StaticResource SegmentButton}"
+                                                                Padding="0"
+                                                                FontSize="11"
+                                                                Click="VideoBitrate_Click"
+                                                                Tag="256"/>
+                                                        <Button x:Name="Video192Button"
+                                                                Content="192"
+                                                                Style="{StaticResource SegmentButton}"
+                                                                Padding="0"
+                                                                FontSize="11"
+                                                                Click="VideoBitrate_Click"
+                                                                Tag="192"/>
+                                                        <Button x:Name="Video128Button"
+                                                                Content="128"
+                                                                Style="{StaticResource SegmentButton}"
+                                                                Padding="0"
+                                                                FontSize="11"
+                                                                Click="VideoBitrate_Click"
+                                                                Tag="128"/>
+                                                        <Button x:Name="Video96Button"
+                                                                Content="96"
+                                                                Style="{StaticResource SegmentButton}"
+                                                                Padding="0"
+                                                                FontSize="11"
+                                                                Click="VideoBitrate_Click"
+                                                                Tag="96"/>
+                                                    </UniformGrid>
+                                                </Grid>
+                                            </Border>
                                             <Button
                                                 x:Name="ConvertMp3Button"
                                                 Content="Save as MP3"
