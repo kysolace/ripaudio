@@ -344,7 +344,7 @@ public partial class MainWindow : Window
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            ShowFieldError(UrlBar, "Paste a valid URL");
+            ShowFieldError(UrlBar, "Paste a valid link");
             return;
         }
 
@@ -870,7 +870,7 @@ public partial class MainWindow : Window
         {
             Title = "Select a video file",
             Multiselect = false,
-            Filter = "Video and media files|*.mp4;*.mkv;*.mov;*.avi;*.webm;*.m4v;*.wmv;*.flv;*.mpeg;*.mpg;*.ts;*.m2ts;*.3gp;*.ogv|All files|*.*"
+            Filter = "Video and media files|*.mp4;*.mkv;*.mov;*.avi;*.webm;*.m4v;*.wmv;*.flv;*.mpeg;*.mpg;*.ts;*.m2ts;*.3gp;*.ogv*"
         };
 
         if (dialog.ShowDialog() == true)
@@ -901,7 +901,7 @@ public partial class MainWindow : Window
     {
         _videoFile = null;
         ClearFileButton.Visibility = Visibility.Collapsed;
-        DropLabel.Text = "Drop a video file here or click to browse";
+        DropLabel.Text = "Drop a video here or click to browse";
     }
 
     private void LoadSettings()
