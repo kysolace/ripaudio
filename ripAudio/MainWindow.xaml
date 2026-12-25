@@ -18,7 +18,8 @@
         FontFamily="{DynamicResource AppFont}"
         AllowDrop="True"
         Drop="Window_Drop"
-        DragOver="Window_DragOver">
+        DragOver="Window_DragOver"
+        PreviewKeyDown="Window_PreviewKeyDown">
 
     <Window.Resources>
         <Style x:Key="SectionTitle" TargetType="TextBlock">
@@ -328,7 +329,8 @@
                                   HorizontalScrollBarVisibility="Disabled">
 
                         <StackPanel>
-                            <Border Background="#0D0F12"
+                            <Border x:Name="UrlBar"
+                                    Background="#0D0F12"
                                     CornerRadius="11"
                                     Padding="10,5"
                                     BorderBrush="{StaticResource Stroke}"
@@ -805,6 +807,89 @@
                                  Foreground="{StaticResource Highlight}"
                                  BorderThickness="0"/>
                 </StackPanel>
+                <!-- In-app pop-up: dims the window and shows a card -->
+                <Border x:Name="DialogLayer"
+                        Grid.RowSpan="3"
+                        Margin="-12"
+                        CornerRadius="16"
+                        Background="#C0000000"
+                        Visibility="Collapsed"
+                        Panel.ZIndex="10"
+                        MouseLeftButtonDown="DialogLayer_MouseLeftButtonDown">
+
+                    <Border x:Name="DialogCard"
+                            Margin="22,12"
+                            Padding="16"
+                            VerticalAlignment="Center"
+                            Background="#121418"
+                            BorderBrush="{StaticResource Stroke}"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            RenderTransformOrigin="0.5,0.5"
+                            KeyboardNavigation.TabNavigation="Cycle"
+                            KeyboardNavigation.ControlTabNavigation="Cycle"
+                            KeyboardNavigation.DirectionalNavigation="Cycle">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="DialogScale"/>
+                        </Border.RenderTransform>
+
+                        <StackPanel>
+                            <TextBlock x:Name="DialogTitle"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock x:Name="DialogMessage"
+                                       Foreground="{StaticResource Muted}"
+                                       FontSize="11"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Margin="0,8,0,0"/>
+
+                            <!-- Technical details: scrollable and copyable -->
+                            <Border x:Name="DialogDetailsBox"
+                                    Background="#08090B"
+                                    CornerRadius="8"
+                                    Padding="8"
+                                    Margin="0,12,0,0">
+                                <TextBox x:Name="DialogDetails"
+                                         MaxHeight="120"
+                                         IsReadOnly="True"
+                                         TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         Foreground="#AEB5BC"
+                                         FontFamily="Consolas"
+                                         FontSize="10"/>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Center"
+                                        Margin="0,16,0,0">
+                                <Button x:Name="DialogSecondary"
+                                        Style="{StaticResource GreenHoverButton}"
+                                        MinWidth="90"
+                                        Height="32"
+                                        Padding="12,0"
+                                        FontSize="11"
+                                        Margin="0,0,8,0"
+                                        Click="DialogSecondary_Click"/>
+
+                                <Button x:Name="DialogPrimary"
+                                        Style="{StaticResource GreenHoverButton}"
+                                        MinWidth="90"
+                                        Height="32"
+                                        Padding="12,0"
+                                        FontSize="11"
+                                        Background="#123326"
+                                        BorderBrush="{StaticResource Accent}"
+                                        Click="DialogPrimary_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Border>
             </Grid>
         </Border>
     </Grid>
