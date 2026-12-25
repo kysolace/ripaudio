@@ -277,7 +277,7 @@
 
                                 <UniformGrid Columns="2">
                                     <Button x:Name="FromUrlTab"
-                                            Content="From URL"
+                                            Content="From a link"
                                             Style="{StaticResource SegmentButton}"
                                             Padding="0"
                                             FontSize="11"
@@ -354,7 +354,7 @@
                                              TextChanged="UrlBox_TextChanged"/>
 
                                     <TextBlock x:Name="UrlPlaceholder"
-                                               Text="Paste URL from YouTube, SoundCloud, Instagram Reels or TikTok"
+                                               Text="Paste a link from YouTube, SoundCloud, Instagram Reels or TikTok"
                                                Foreground="#777F88"
                                                FontSize="10"
                                                FontWeight="Regular"
@@ -591,20 +591,13 @@
                                             </Grid>
 
                                             <TextBlock x:Name="DropLabel"
-                                                       Text="Drop video here or click to browse"
+                                                       Text="Drop a video file here or click to browse"
                                                        TextTrimming="CharacterEllipsis"
                                                        MaxWidth="650"
                                                        FontSize="14"
                                                        FontWeight="SemiBold"
                                                        HorizontalAlignment="Center"
                                                        Margin="0,8,0,5"/>
-
-                                            <TextBlock Text="MP4, MKV, MOV, AVI, WebM &amp; any other FFmpeg supported formats"
-                                                       Foreground="{StaticResource Muted}"
-                                                       FontSize="10"
-                                                       HorizontalAlignment="Center"
-                                                       TextWrapping="Wrap"
-                                                       TextAlignment="Center"/>
                                         </StackPanel>
                                     </Grid>
                                 </Border>
