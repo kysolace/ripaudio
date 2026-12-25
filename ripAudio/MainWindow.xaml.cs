@@ -96,7 +96,7 @@ public partial class MainWindow : Window
         _checkingForUpdates = true;
         UpdateActionButton.IsEnabled = false;
 
-        UpdateActionText.Text = "Checking...";
+        UpdateActionText.Text = "Checking for updates...";
         UpdateActionText.Foreground = (Brush)FindResource("Muted");
 
         try
