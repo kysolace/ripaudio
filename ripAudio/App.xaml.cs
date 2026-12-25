@@ -1,4 +1,3 @@
-
 using System.Windows;
 using Velopack;
 using Velopack.Sources;
@@ -51,24 +50,22 @@ public partial class App : Application
             if (update is null)
                 return;
 
-            var result = MessageBox.Show(
-                MainWindow,
-                "A new version of ripAudio is available.\n\n" +
-                "Would you like to download and install it now?",
-                "ripAudio Update Available",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Information);
-
-            if (result != MessageBoxResult.Yes)
+            // "ripAudio." is needed: MainWindow alone means the property here.
+            if (MainWindow is not ripAudio.MainWindow window)
                 return;
 
-            MessageBox.Show(
-                MainWindow,
-                "The update is downloading. ripAudio will restart " +
-                "automatically when installation is ready.",
+            var install = await window.ShowDialogAsync(
+                "Update available",
+                "A new version of ripAudio is available. Would you like to download and install it now?",
+                primary: "Update",
+                secondary: "Later");
+
+            if (!install)
+                return;
+
+            await window.ShowDialogAsync(
                 "Updating ripAudio",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+                "The update will download after you press OK. ripAudio will restart automatically when it is ready.");
 
             await manager.DownloadUpdatesAsync(update);
 
