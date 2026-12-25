@@ -18,7 +18,14 @@ public partial class MainWindow : Window
     private CancellationTokenSource? _operationCts;
     private bool _busy;
     private int _urlBitrate = 320;
-    private int _videoBitrate = 320; private string _outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "ripAudio");
+    private int _videoBitrate = 320;
+    private string _outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "ripAudio");
+
+    // Main application updater state.
+    private Velopack.UpdateManager? _updateManager;
+    private Velopack.UpdateInfo? _availableUpdate;
+    private bool _checkingForUpdates;
+    private bool _updating;
 
     private string OutputDirectory => _outputDirectory;
     private string SettingsFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "anyMP3", "settings.json");
@@ -41,6 +48,165 @@ public partial class MainWindow : Window
 
         // Check for independent media-tool updates in the background.
         _ = ToolUpdater.CheckAndUpdateAsync();
+    }
+
+    // ---------- Main application updater ----------
+
+    public void InitializeUpdater()
+    {
+        try
+        {
+            _updateManager = new Velopack.UpdateManager(
+                new Velopack.Sources.GithubSource(
+                    "https://github.com/kysolace/ripaudio", null, false));
+
+            // Automatically check for updates when the application starts.
+            if (_updateManager.IsInstalled)
+                _ = CheckForUpdatesAsync();
+        }
+        catch (Exception ex)
+        {
+            ShowUpdateError("Update initialization failed", ex);
+        }
+    }
+
+    private async void UpdateActionButton_Click(
+        object sender, RoutedEventArgs e)
+    {
+        if (_checkingForUpdates || _updating || _busy)
+            return;
+
+        if (_availableUpdate is not null)
+            await DownloadAndApplyUpdateAsync();
+        else
+            await CheckForUpdatesAsync();
+    }
+
+    private async Task CheckForUpdatesAsync()
+    {
+        if (_updateManager is null ||
+            !_updateManager.IsInstalled ||
+            _checkingForUpdates ||
+            _updating ||
+            _busy)
+        {
+            return;
+        }
+
+        _checkingForUpdates = true;
+        UpdateActionButton.IsEnabled = false;
+
+        UpdateActionText.Text = "Checking...";
+        UpdateActionText.Foreground = (Brush)FindResource("Muted");
+
+        try
+        {
+            _availableUpdate = await _updateManager.CheckForUpdatesAsync();
+
+            if (_availableUpdate is null)
+            {
+                UpdateActionText.Text = "Up to date";
+                UpdateActionText.Foreground =
+                    (Brush)FindResource("Muted");
+            }
+            else
+            {
+                UpdateActionText.Text = "Update available";
+                UpdateActionText.Foreground =
+                    new SolidColorBrush(Color.FromRgb(242, 201, 76));
+            }
+
+            StatusText.ToolTip = null;
+        }
+        catch (Exception ex)
+        {
+            _availableUpdate = null;
+
+            UpdateActionText.Text = "Check for updates";
+            UpdateActionText.Foreground =
+                (Brush)FindResource("Muted");
+
+            ShowUpdateError("Update check failed", ex);
+        }
+        finally
+        {
+            _checkingForUpdates = false;
+            UpdateActionButton.IsEnabled = !_updating && !_busy;
+        }
+    }
+
+    private async Task DownloadAndApplyUpdateAsync()
+    {
+        if (_updateManager is null ||
+            _availableUpdate is null ||
+            _updating ||
+            _busy)
+        {
+            return;
+        }
+
+        _updating = true;
+
+        SetControlsEnabled(false);
+
+        UpdateActionText.Text = "Updating";
+        UpdateActionText.Foreground =
+            (Brush)FindResource("Muted");
+
+        // Reset the progress bar for the actual update download.
+        Progress.BeginAnimation(
+            System.Windows.Controls.Primitives.RangeBase.ValueProperty,
+            null);
+
+        Progress.IsIndeterminate = false;
+        Progress.Value = 0;
+
+        try
+        {
+            var update = _availableUpdate;
+
+            // Download the update and report its actual percentage.
+            await _updateManager.DownloadUpdatesAsync(update, percent =>
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    Progress.Value = Math.Clamp(percent, 0, 100);
+                });
+            });
+
+            Progress.IsIndeterminate = false;
+            Progress.Value = 100;
+
+            UpdateActionText.Text = "Done";
+            UpdateActionText.Foreground =
+                (Brush)FindResource("Accent");
+
+            // Briefly display Done before restarting.
+            await Task.Delay(650);
+
+            // Silently install the update and restart ripAudio.
+            _updateManager.ApplyUpdatesAndRestart(update);
+        }
+        catch (Exception ex)
+        {
+            _updating = false;
+            _availableUpdate = null;
+
+            UpdateActionText.Text = "Check for updates";
+            UpdateActionText.Foreground =
+                (Brush)FindResource("Muted");
+
+            ShowUpdateError("Update failed", ex);
+
+            SetControlsEnabled(true);
+        }
+    }
+
+    private void ShowUpdateError(string message, Exception ex)
+    {
+        StatusText.Text = message;
+        StatusText.Foreground = ErrorBrush;
+        StatusText.ToolTip = ex.Message;
     }
 
     private void FromUrlTab_Click(object sender, RoutedEventArgs e) => ShowPage(true);
@@ -589,7 +755,7 @@ public partial class MainWindow : Window
 
     private async Task BeginOperationAsync(string status, Func<CancellationToken, Task> operation)
     {
-        if (_busy) return;
+        if (_busy || _updating) return;
 
         _busy = true;
         _operationCts = new CancellationTokenSource();
@@ -831,6 +997,9 @@ public partial class MainWindow : Window
 
     private void SetControlsEnabled(bool enabled)
     {
+        UpdateActionButton.IsEnabled =
+            enabled && !_checkingForUpdates && !_updating;
+
         UrlBox.IsEnabled = enabled;
         PasteButton.IsEnabled = enabled;
         DownloadMp3Button.IsEnabled = enabled;
@@ -901,7 +1070,7 @@ public partial class MainWindow : Window
     {
         _videoFile = null;
         ClearFileButton.Visibility = Visibility.Collapsed;
-        DropLabel.Text = "Drop a video here or click to browse";
+        DropLabel.Text = "Drop a video file here or click to browse";
     }
 
     private void LoadSettings()
