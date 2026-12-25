@@ -777,18 +777,37 @@
 
                 <!-- Status and progress -->
                 <StackPanel Grid.Row="2" Margin="0,7,0,0">
-                    <DockPanel Margin="0,0,0,8">
-                        <TextBlock Text="Status"
-                                   Foreground="#8E969E"
-                                   FontSize="10"
-                                   FontWeight="SemiBold"
-                                   DockPanel.Dock="Left"/>
-
+                    <DockPanel Margin="0,0,0,8" LastChildFill="False">
                         <TextBlock x:Name="StatusText"
                                    Text="Ready"
                                    Foreground="{StaticResource Accent}"
                                    FontSize="10"
-                                   HorizontalAlignment="Right"/>
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Center"
+                                   DockPanel.Dock="Left"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTipService.ShowDuration="10000"/>
+
+                        <Button x:Name="UpdateActionButton"
+                                DockPanel.Dock="Right"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0"
+                                Cursor="Hand"
+                                FocusVisualStyle="{x:Null}"
+                                Click="UpdateActionButton_Click">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <ContentPresenter/>
+                                </ControlTemplate>
+                            </Button.Template>
+
+                            <TextBlock x:Name="UpdateActionText"
+                                       Text="Check for updates"
+                                       Foreground="{StaticResource Muted}"
+                                       FontSize="10"
+                                       HorizontalAlignment="Right"/>
+                        </Button>
                     </DockPanel>
 
                     <ProgressBar x:Name="Progress"
@@ -800,6 +819,7 @@
                                  Foreground="{StaticResource Highlight}"
                                  BorderThickness="0"/>
                 </StackPanel>
+
                 <!-- In-app pop-up: dims the window and shows a card -->
                 <Border x:Name="DialogLayer"
                         Grid.RowSpan="3"
