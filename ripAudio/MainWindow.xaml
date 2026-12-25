@@ -503,6 +503,7 @@
                                                        FontWeight="Bold"/>
 
                                             <TextBlock Text="Lossless and uncompressed. Larger file size."
+                                                       FontWeight="SemiBold"
                                                        Foreground="{StaticResource Muted}"
                                                        FontSize="11"
                                                        Margin="0,2,0,0"/>
