@@ -50,14 +50,24 @@ public partial class MainWindow : Window
     {
         UrlPage.Visibility = showUrl ? Visibility.Visible : Visibility.Collapsed;
         VideoPage.Visibility = showUrl ? Visibility.Collapsed : Visibility.Visible;
-        var active = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#123326"));
-        var inactive = (Brush)FindResource("Panel");
-        var accent = (Brush)FindResource("Accent");
-        var stroke = (Brush)FindResource("Stroke");
-        FromUrlTab.Background = showUrl ? active : inactive;
-        FromUrlTab.BorderBrush = showUrl ? accent : stroke;
-        FromVideoTab.Background = showUrl ? inactive : active;
-        FromVideoTab.BorderBrush = showUrl ? stroke : accent;
+        SlideTabs(showUrl);
+    }
+
+    private void SlideTabs(bool showUrl)
+    {
+        var duration = TimeSpan.FromMilliseconds(280);
+
+        DoubleAnimation To(double value) => new(value, duration)
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+        };
+
+        // 110 is the width of one button.
+        TabPillShift.BeginAnimation(TranslateTransform.XProperty, To(showUrl ? 0 : 110));
+
+        // Dim the inactive button.
+        FromUrlTab.BeginAnimation(OpacityProperty, To(showUrl ? 1 : 0.6));
+        FromVideoTab.BeginAnimation(OpacityProperty, To(showUrl ? 0.6 : 1));
     }
 
     private void UrlBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -659,26 +669,29 @@ public partial class MainWindow : Window
     private void UpdateBitrateButtons(bool urlGroup)
     {
         var selected = urlGroup ? _urlBitrate : _videoBitrate;
+        var shift = urlGroup ? UrlBitrateShift : VideoBitrateShift;
 
-        var names = urlGroup
-            ? new[] { "Url320Button", "Url256Button", "Url192Button", "Url128Button", "Url96Button" }
-            : new[] { "Video320Button", "Video256Button", "Video192Button", "Video128Button", "Video96Button" };
+        var buttons = urlGroup
+            ? new[] { Url320Button, Url256Button, Url192Button, Url128Button, Url96Button }
+            : new[] { Video320Button, Video256Button, Video192Button, Video128Button, Video96Button };
 
-        foreach (var name in names)
+        var duration = TimeSpan.FromMilliseconds(280);
+
+        DoubleAnimation To(double value) => new(value, duration)
         {
-            if (FindName(name) is not Button button) continue;
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+        };
 
-            var isSelected = int.TryParse(button.Tag?.ToString(), out var value) && value == selected;
+        for (var i = 0; i < buttons.Length; i++)
+        {
+            var isSelected = buttons[i].Tag?.ToString() == selected.ToString();
 
-            button.Background = isSelected
-                ? new SolidColorBrush(Color.FromRgb(18, 51, 38))
-                : new SolidColorBrush(Color.FromRgb(23, 26, 30));
+            // 44 is the width of one button.
+            if (isSelected)
+                shift.BeginAnimation(TranslateTransform.XProperty, To(i * 44));
 
-            button.BorderBrush = isSelected
-                ? (Brush)FindResource("Accent")
-                : new SolidColorBrush(Color.FromRgb(48, 54, 60));
-
-            button.BorderThickness = new Thickness(1);
+            // Dim the unselected buttons.
+            buttons[i].BeginAnimation(OpacityProperty, To(isSelected ? 1 : 0.6));
         }
     }
 
@@ -693,6 +706,9 @@ public partial class MainWindow : Window
             if (FindName(name) is Button button)
                 button.IsEnabled = enabled;
         }
+
+        // Fade the whole group while a download or conversion is running.
+        UrlBitrateStrip.Opacity = VideoBitrateStrip.Opacity = enabled ? 1 : 0.42;
     }
 
     private void SetControlsEnabled(bool enabled)
