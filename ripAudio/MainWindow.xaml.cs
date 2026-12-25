@@ -51,6 +51,7 @@ public partial class MainWindow : Window
         UrlPage.Visibility = showUrl ? Visibility.Visible : Visibility.Collapsed;
         VideoPage.Visibility = showUrl ? Visibility.Collapsed : Visibility.Visible;
         SlideTabs(showUrl);
+        ClearFieldError();
     }
 
     private void SlideTabs(bool showUrl)
@@ -70,8 +71,114 @@ public partial class MainWindow : Window
         FromVideoTab.BeginAnimation(OpacityProperty, To(showUrl ? 0.6 : 1));
     }
 
+    // ---------- In-app pop-ups ----------
+
+    private readonly SemaphoreSlim _dialogQueue = new(1, 1);
+    private TaskCompletionSource<bool>? _dialogResult;
+
+    // Returns true for the main button, false for the second button or Esc.
+    public async Task<bool> ShowDialogAsync(
+        string title,
+        string message,
+        string? details = null,
+        string primary = "OK",
+        string? secondary = null)
+    {
+        await _dialogQueue.WaitAsync(); // one pop-up at a time
+
+        try
+        {
+            _dialogResult = new TaskCompletionSource<bool>();
+
+            DialogTitle.Text = title;
+            DialogMessage.Text = message;
+            DialogDetails.Text = details?.Trim() ?? "";
+            DialogDetails.ScrollToHome();
+            DialogDetailsBox.Visibility = string.IsNullOrWhiteSpace(details) ? Visibility.Collapsed : Visibility.Visible;
+            DialogPrimary.Content = primary;
+            DialogSecondary.Content = secondary;
+            DialogSecondary.Visibility = secondary is null ? Visibility.Collapsed : Visibility.Visible;
+
+            DialogLayer.Visibility = Visibility.Visible;
+            AnimateDialog();
+
+            _ = Dispatcher.BeginInvoke(
+                new Action(() => DialogPrimary.Focus()),
+                System.Windows.Threading.DispatcherPriority.Input);
+
+            var result = await _dialogResult.Task;
+
+            DialogLayer.Visibility = Visibility.Collapsed;
+            return result;
+        }
+        finally
+        {
+            _dialogResult = null;
+            _dialogQueue.Release();
+        }
+    }
+
+    // Quick fade with a slight scale-up.
+    private void AnimateDialog()
+    {
+        DoubleAnimation In(double from) => new(from, 1, TimeSpan.FromMilliseconds(180))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+
+        DialogLayer.BeginAnimation(OpacityProperty, In(0));
+        DialogScale.BeginAnimation(ScaleTransform.ScaleXProperty, In(0.94));
+        DialogScale.BeginAnimation(ScaleTransform.ScaleYProperty, In(0.94));
+    }
+
+    private void DialogPrimary_Click(object sender, RoutedEventArgs e) => _dialogResult?.TrySetResult(true);
+    private void DialogSecondary_Click(object sender, RoutedEventArgs e) => _dialogResult?.TrySetResult(false);
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || _dialogResult is null) return;
+
+        _dialogResult.TrySetResult(false);
+        e.Handled = true;
+    }
+
+    // The window can still be dragged while a pop-up is open.
+    private void DialogLayer_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (ReferenceEquals(e.OriginalSource, DialogLayer))
+            DragMove();
+    }
+
+    // ---------- Inline hints for small mistakes ----------
+
+    private static readonly SolidColorBrush ErrorBrush = new(Color.FromRgb(229, 72, 77));
+    private bool _showingFieldError;
+
+    private void ShowFieldError(Border field, string message)
+    {
+        ClearFieldError();
+        _showingFieldError = true;
+
+        field.BorderBrush = ErrorBrush;
+        StatusText.Text = message;
+        StatusText.Foreground = ErrorBrush;
+    }
+
+    private void ClearFieldError()
+    {
+        if (!_showingFieldError) return;
+        _showingFieldError = false;
+
+        UrlBar.BorderBrush = (Brush)FindResource("Stroke");
+        DropZone.BorderBrush = new SolidColorBrush(Color.FromRgb(48, 54, 60));
+        StatusText.Text = "Ready";
+        StatusText.Foreground = (Brush)FindResource("Accent");
+    }
+
     private void UrlBox_TextChanged(object sender, TextChangedEventArgs e)
     {
+        ClearFieldError();
+
         if (UrlPlaceholder is not null)
             UrlPlaceholder.Visibility = string.IsNullOrEmpty(UrlBox.Text) ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -226,7 +333,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             StatusText.Text = "Error";
-            MessageBox.Show(ex.Message, "ripAudio download error", MessageBoxButton.OK, MessageBoxImage.Error);
+            await ShowDialogAsync("Download failed", "ripAudio couldn't download this link.", ex.Message);
         }
     }
 
@@ -237,7 +344,7 @@ public partial class MainWindow : Window
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            MessageBox.Show("Paste a valid http or https media URL.", "Invalid URL", MessageBoxButton.OK, MessageBoxImage.Information);
+            ShowFieldError(UrlBar, "Paste a valid URL");
             return;
         }
 
@@ -257,8 +364,8 @@ public partial class MainWindow : Window
         {
             if (deno is null)
             {
-                MessageBox.Show("YouTube support requires the Deno JavaScript runtime. Add deno.exe to ripAudio\\ripAudio\\tools and rebuild. See README.md.",
-                    "Deno runtime required", MessageBoxButton.OK, MessageBoxImage.Warning);
+                _ = ShowDialogAsync("Deno runtime required",
+                    "YouTube support requires the Deno JavaScript runtime. Add deno.exe to ripAudio\\ripAudio\\tools and rebuild. See README.md.");
                 return;
             }
         }
@@ -336,8 +443,7 @@ public partial class MainWindow : Window
 
         if (input is null)
         {
-            MessageBox.Show("Drop a video file into the box, or click it to browse.",
-                "No file selected", MessageBoxButton.OK, MessageBoxImage.Information);
+            ShowFieldError(DropZone, "Choose a video file");
             return;
         }
 
@@ -497,6 +603,8 @@ public partial class MainWindow : Window
         Progress.Value = 0;
         Progress.IsIndeterminate = status.StartsWith("Downloading", StringComparison.OrdinalIgnoreCase);
 
+        string? error = null;
+
         try
         {
             await operation(_operationCts.Token);
@@ -514,7 +622,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             StatusText.Text = "Error";
-            MessageBox.Show(ex.Message, "ripAudio error", MessageBoxButton.OK, MessageBoxImage.Error);
+            error = ex.Message;
         }
         finally
         {
@@ -524,6 +632,16 @@ public partial class MainWindow : Window
 
             Progress.IsIndeterminate = false;
             SetControlsEnabled(true);
+        }
+
+        if (error is not null)
+        {
+            var downloading = status.StartsWith("Downloading", StringComparison.OrdinalIgnoreCase);
+
+            await ShowDialogAsync(
+                downloading ? "Download failed" : "Conversion failed",
+                downloading ? "ripAudio couldn't download this link." : "ripAudio couldn't convert this file.",
+                error);
         }
     }
 
@@ -726,22 +844,21 @@ public partial class MainWindow : Window
 
     private void ShowMissingTools()
     {
-        MessageBox.Show(
-            "This build does not contain the media tools. Add yt-dlp.exe and ffmpeg.exe to the project tools folder and rebuild, or place them beside ripAudio.exe / on PATH. See README.md for setup instructions.",
+        _ = ShowDialogAsync(
             "Required tools not found",
-            MessageBoxButton.OK,
-            MessageBoxImage.Warning);
+            "This build does not contain the media tools. Add yt-dlp.exe and ffmpeg.exe to the project tools folder and rebuild, or place them beside ripAudio.exe / on PATH. See README.md for setup instructions.");
     }
 
     private void SelectFile(IEnumerable<string> paths)
     {
-        if (_busy) return;
+        if (_busy || _dialogResult is not null) return;
 
         var file = paths.FirstOrDefault(p =>
             File.Exists(p) && !p.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
 
         if (file is null) return;
 
+        ClearFieldError();
         _videoFile = file;
         ClearFileButton.Visibility = Visibility.Visible;
         DropLabel.Text = Path.GetFileName(file);
@@ -822,11 +939,10 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
-                $"The output folder was changed but the preference could not be saved.\n\n{ex.Message}",
-                "ripAudio",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            _ = ShowDialogAsync(
+                "Settings not saved",
+                "The output folder was changed but the preference could not be saved.",
+                ex.Message);
         }
     }
 
