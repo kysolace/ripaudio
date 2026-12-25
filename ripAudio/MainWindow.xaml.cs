@@ -149,7 +149,7 @@ public partial class MainWindow : Window
 
         SetControlsEnabled(false);
 
-        UpdateActionText.Text = "Updating";
+        UpdateActionText.Text = "Updating...";
         UpdateActionText.Foreground =
             (Brush)FindResource("Muted");
 
@@ -185,7 +185,10 @@ public partial class MainWindow : Window
             await Task.Delay(650);
 
             // Silently install the update and restart ripAudio.
-            _updateManager.ApplyUpdatesAndRestart(update);
+            _updateManager.WaitExitThenApplyUpdates(
+                update,
+                silent: true,
+                restart: true);
         }
         catch (Exception ex)
         {
