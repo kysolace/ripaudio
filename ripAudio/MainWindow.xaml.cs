@@ -201,6 +201,12 @@ public partial class MainWindow : Window
 
             ShowUpdateError("Update failed", ex);
 
+            Progress.IsIndeterminate = false;
+            Progress.BeginAnimation(
+                System.Windows.Controls.Primitives.RangeBase.ValueProperty,
+                null);
+            Progress.Value = 0;
+
             SetControlsEnabled(true);
         }
     }
@@ -800,6 +806,13 @@ public partial class MainWindow : Window
             _busy = false;
 
             Progress.IsIndeterminate = false;
+
+            // Return the progress bar to its grey idle state.
+            Progress.BeginAnimation(
+                System.Windows.Controls.Primitives.RangeBase.ValueProperty,
+                null);
+            Progress.Value = 0;
+
             SetControlsEnabled(true);
         }
 
