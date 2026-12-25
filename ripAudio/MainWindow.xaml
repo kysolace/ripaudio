@@ -56,6 +56,8 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}"
+                                BorderBrush="Transparent"
+                                BorderThickness="0"
                                 CornerRadius="6">
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
@@ -179,6 +181,45 @@
             </Setter>
         </Style>
 
+        <!-- Grey hover effect matching the video dropzone -->
+        <Style x:Key="DropZoneHoverButton"
+               TargetType="Button"
+               BasedOn="{StaticResource ActionButton}">
+
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBackground"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                RecognizesAccessKey="True"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBackground"
+                                        Property="Background"
+                                        Value="#202224"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.42"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Button inside a merged, sliding button group -->
         <Style x:Key="SegmentButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
             <Setter Property="Background" Value="Transparent"/>
@@ -284,7 +325,7 @@
                                             Click="FromUrlTab_Click"/>
 
                                     <Button x:Name="FromVideoTab"
-                                            Content="From local video"
+                                            Content="From a video file"
                                             Style="{StaticResource SegmentButton}"
                                             Padding="0"
                                             FontSize="11"
@@ -308,6 +349,8 @@
                                 FontSize="9"
                                 Margin="0,0,2,0"
                                 Style="{StaticResource WindowControlButton}"
+                                Background="Transparent"
+                                ToolTipService.IsEnabled="False"
                                 Click="MinimizeWindow_Click"/>
 
                         <Button Content="×"
@@ -315,6 +358,8 @@
                                 Height="22"
                                 FontSize="14"
                                 Style="{StaticResource WindowControlButton}"
+                                Background="Transparent"
+                                ToolTipService.IsEnabled="False"
                                 Click="CloseWindow_Click"/>
                     </StackPanel>
                 </Grid>
@@ -335,7 +380,7 @@
                                     Padding="10,5"
                                     BorderBrush="{StaticResource Stroke}"
                                     BorderThickness="1"
-                                    Margin="0,0,0,10">
+                                    Margin="0,0,0,20">
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -350,7 +395,7 @@
                                              Padding="0"
                                              FontSize="11"
                                              Foreground="#F3F5F6"
-                                             CaretBrush="{StaticResource Highlight}"
+                                             CaretBrush="{StaticResource Accent}"
                                              TextChanged="UrlBox_TextChanged"/>
 
                                     <TextBlock x:Name="UrlPlaceholder"
@@ -397,6 +442,7 @@
                                         <StackPanel Grid.Column="0" TextBlock.TextAlignment="Center">
                                             <TextBlock Text="MP3"
                                                        FontSize="16"
+                                                       Margin="0,0,0,5"
                                                        FontWeight="Bold"/>
 
                                             <TextBlock Text="Lossy and compressed. Smaller file size."
@@ -473,7 +519,7 @@
                                             <Button
                                                 x:Name="DownloadMp3Button"
                                                 Content="Save as MP3"
-                                                Style="{StaticResource GreenHoverButton}"
+                                                Style="{StaticResource DropZoneHoverButton}"
                                                 Width="120"
                                                 Height="37"
                                                 Padding="0"
@@ -485,10 +531,10 @@
                                     </Grid>
                                 </Border>
 
-                                <!-- Separator -->
+                                <!-- Subtle divider between MP3 and WAV sections -->
                                 <Border Height="1"
-                                        Background="{StaticResource Stroke}"
-                                        Margin="40,4,40,12"/>
+                                        Background="#303438"
+                                        Margin="70,4,70,12"/>
 
                                 <!-- URL WAV -->
                                 <Border BorderBrush="Transparent"
@@ -500,6 +546,7 @@
                                         <StackPanel TextBlock.TextAlignment="Center">
                                             <TextBlock Text="WAV"
                                                        FontSize="16"
+                                                       Margin="0,0,0,5"
                                                        FontWeight="Bold"/>
 
                                             <TextBlock Text="Lossless and uncompressed. Larger file size."
@@ -509,7 +556,7 @@
                                                        Margin="0,2,0,0"/>
                                             <Button x:Name="DownloadWavButton"
                                                 Content="Save as WAV"
-                                                Style="{StaticResource GreenHoverButton}"
+                                                Style="{StaticResource DropZoneHoverButton}"
                                                 Width="120"
                                                 Height="37"
                                                 Padding="0"
@@ -536,6 +583,7 @@
                             <Grid>
                                 <Border x:Name="DropZone"
                                         BorderThickness="1"
+                                        Margin="0,0,0,10"
                                         CornerRadius="9"
                                         Padding="9"
                                         AllowDrop="True"
@@ -592,7 +640,7 @@
                                             </Grid>
 
                                             <TextBlock x:Name="DropLabel"
-                                                       Text="Drop a video file here or click to browse"
+                                                       Text="Drag a video file here or click to browse"
                                                        TextTrimming="CharacterEllipsis"
                                                        MaxWidth="650"
                                                        FontSize="14"
@@ -649,6 +697,7 @@
                                         <StackPanel Grid.Column="0" TextBlock.TextAlignment="Center">
                                             <TextBlock Text="MP3"
                                                        FontSize="16"
+                                                       Margin="0,0,0,5"
                                                        FontWeight="Bold"/>
 
                                             <TextBlock Text="Lossy and compressed. Smaller file size."
@@ -725,7 +774,7 @@
                                             <Button
                                                 x:Name="ConvertMp3Button"
                                                 Content="Save as MP3"
-                                                Style="{StaticResource GreenHoverButton}"
+                                                Style="{StaticResource DropZoneHoverButton}"
                                                 Width="120"
                                                 Height="37"
                                                 Padding="0"
@@ -737,10 +786,10 @@
                                     </Grid>
                                 </Border>
 
-                                <!-- Separator -->
+                                <!-- Subtle divider between MP3 and WAV sections -->
                                 <Border Height="1"
-                                        Background="{StaticResource Stroke}"
-                                        Margin="40,4,40,12"/>
+                                        Background="#303438"
+                                        Margin="70,4,70,12"/>
 
                                 <!-- Video WAV -->
                                 <Border BorderBrush="Transparent"
@@ -751,6 +800,7 @@
                                     <Grid>
                                         <StackPanel TextBlock.TextAlignment="Center">
                                             <TextBlock Text="WAV"
+                                                       Margin="0,0,0,5"
                                                        FontSize="16"
                                                        FontWeight="Bold"/>
 
@@ -760,7 +810,7 @@
                                                        Margin="0,2,0,0"/>
                                             <Button x:Name="ConvertWavButton"
                                                 Content="Save as WAV"
-                                                Style="{StaticResource GreenHoverButton}"
+                                                Style="{StaticResource DropZoneHoverButton}"
                                                 Width="120"
                                                 Height="37"
                                                 Padding="0"
@@ -817,7 +867,7 @@
                                  Maximum="100"
                                  Value="0"
                                  Background="#252A30"
-                                 Foreground="{StaticResource Highlight}"
+                                 Foreground="{StaticResource Accent}"
                                  BorderThickness="0"/>
                 </StackPanel>
 
