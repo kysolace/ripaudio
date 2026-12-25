@@ -1,4 +1,3 @@
-
 name: Build and Release ripAudio
 
 on:
@@ -163,6 +162,7 @@ jobs:
             --token "$env:GH_TOKEN" `
             --outputDir ./Releases `
             --publish `
+            --merge `
             --releaseName "ripAudio $env:APP_VERSION" `
             --tag "${{ github.ref_name }}"
 
