@@ -22,6 +22,9 @@
         PreviewKeyDown="Window_PreviewKeyDown">
 
     <Window.Resources>
+        <!-- Grey version of the green accent (saturation 0). Ready text keeps the green from App.xaml -->
+        <SolidColorBrush x:Key="GreyAccent" Color="#757575"/>
+
         <Style x:Key="SectionTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -101,7 +104,7 @@
 
                             <!-- Animated green outline overlay -->
                             <Border x:Name="HoverOutline"
-                                    BorderBrush="{StaticResource Accent}"
+                                    BorderBrush="{StaticResource GreyAccent}"
                                     BorderThickness="1"
                                     CornerRadius="9"
                                     Opacity="0"
@@ -109,7 +112,7 @@
 
                             <!-- Green outline after a click, until the mouse leaves -->
                             <Border x:Name="ClickOutline"
-                                    BorderBrush="{StaticResource Accent}"
+                                    BorderBrush="{StaticResource GreyAccent}"
                                     BorderThickness="1"
                                     CornerRadius="9"
                                     Opacity="0"
@@ -119,13 +122,13 @@
                         <ControlTemplate.Triggers>
                             <!-- Green outline while pressed -->
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="HoverOutline" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="HoverOutline" Property="BorderBrush" Value="{StaticResource GreyAccent}"/>
                             </Trigger>
 
                             <!-- Green outline on the selected (green-bordered) button -->
                             <DataTrigger Binding="{Binding BorderBrush.Color, RelativeSource={RelativeSource TemplatedParent}}"
-                                         Value="#FF21C982">
-                                <Setter TargetName="HoverOutline" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                         Value="#FF757575">
+                                <Setter TargetName="HoverOutline" Property="BorderBrush" Value="{StaticResource GreyAccent}"/>
                             </DataTrigger>
 
                             <EventTrigger RoutedEvent="ButtonBase.Click">
@@ -181,7 +184,7 @@
             </Setter>
         </Style>
 
-        <!-- Grey hover effect matching the video dropzone -->
+        <!-- Grey hover effect for save buttons -->
         <Style x:Key="DropZoneHoverButton"
                TargetType="Button"
                BasedOn="{StaticResource ActionButton}">
@@ -208,7 +211,7 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="ButtonBackground"
                                         Property="Background"
-                                        Value="#202224"/>
+                                        Value="#181818"/>
                             </Trigger>
 
                             <Trigger Property="IsEnabled" Value="False">
@@ -257,7 +260,7 @@
 
             <!-- Scale the complete interface uniformly by 1.5x -->
             <Border.LayoutTransform>
-                <ScaleTransform ScaleX="1.2" ScaleY="1.2"/>
+                <ScaleTransform ScaleX="1.25" ScaleY="1.25"/>
             </Border.LayoutTransform>
 
             <Grid>
@@ -286,14 +289,16 @@
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center"
                                     Margin="0,-8,0,0">
-                            <TextBlock Text="rip"
+                            <TextBlock x:Name="RipText"
+                                       Text="rip"
                                        FontSize="24"
-                                       FontWeight="Normal"/>
+                                       FontWeight="Bold"/>
 
-                            <TextBlock Text="Audio"
+                            <TextBlock x:Name="AudioText"
+                                       Text="Audio"
                                        FontSize="24"
-                                       FontWeight="Normal"
-                                       Foreground="{StaticResource Accent}"/>
+                                       FontWeight="Bold"
+                                       Foreground="White"/>
                         </StackPanel>
 
                         <Border Background="{StaticResource Panel}"
@@ -307,8 +312,8 @@
                                 <!-- Green highlight: half the width, slides across -->
                                 <Border Width="110"
                                         HorizontalAlignment="Left"
-                                        Background="#123326"
-                                        BorderBrush="{StaticResource Accent}"
+                                        Background="#232323"
+                                        BorderBrush="{StaticResource GreyAccent}"
                                         BorderThickness="1"
                                         CornerRadius="9">
                                     <Border.RenderTransform>
@@ -375,7 +380,7 @@
 
                         <StackPanel>
                             <Border x:Name="UrlBar"
-                                    Background="#0D0F12"
+                                    Background="{StaticResource Panel}"
                                     CornerRadius="11"
                                     Padding="10,5"
                                     BorderBrush="{StaticResource Stroke}"
@@ -395,11 +400,11 @@
                                              Padding="0"
                                              FontSize="11"
                                              Foreground="#F3F5F6"
-                                             CaretBrush="{StaticResource Accent}"
+                                             CaretBrush="{StaticResource GreyAccent}"
                                              TextChanged="UrlBox_TextChanged"/>
 
                                     <TextBlock x:Name="UrlPlaceholder"
-                                               Text="Paste a link from YouTube, SoundCloud, Instagram Reels or TikTok"
+                                               Text="Paste a link from YouTube, SoundCloud, Instagram or TikTok"
                                                Foreground="#777F88"
                                                FontSize="10"
                                                FontWeight="Regular"
@@ -468,8 +473,8 @@
                                                     <!-- Green highlight: one button wide, slides across -->
                                                     <Border Width="44"
                                                             HorizontalAlignment="Left"
-                                                            Background="#123326"
-                                                            BorderBrush="{StaticResource Accent}"
+                                                            Background="#232323"
+                                                            BorderBrush="{StaticResource GreyAccent}"
                                                             BorderThickness="1"
                                                             CornerRadius="9">
                                                         <Border.RenderTransform>
@@ -519,6 +524,7 @@
                                             <Button
                                                 x:Name="DownloadMp3Button"
                                                 Content="Save as MP3"
+                                                Background="{StaticResource Panel}"
                                                 Style="{StaticResource DropZoneHoverButton}"
                                                 Width="120"
                                                 Height="37"
@@ -527,7 +533,6 @@
                                                 Margin="2,8,0,0"
                                                 Click="DownloadMp3_Click"/>
                                         </StackPanel>
-
                                     </Grid>
                                 </Border>
 
@@ -555,16 +560,16 @@
                                                        FontSize="11"
                                                        Margin="0,2,0,0"/>
                                             <Button x:Name="DownloadWavButton"
-                                                Content="Save as WAV"
-                                                Style="{StaticResource DropZoneHoverButton}"
-                                                Width="120"
-                                                Height="37"
-                                                Padding="0"
-                                                HorizontalAlignment="Center"
-                                                Margin="2,8,0,0"
-                                                Click="DownloadWav_Click"/>
+                                                    Content="Save as WAV"
+                                                    Background="{StaticResource Panel}"
+                                                    Style="{StaticResource DropZoneHoverButton}"
+                                                    Width="120"
+                                                    Height="37"
+                                                    Padding="0"
+                                                    HorizontalAlignment="Center"
+                                                    Margin="2,8,0,0"
+                                                    Click="DownloadWav_Click"/>
                                         </StackPanel>
-
                                     </Grid>
                                 </Border>
                             </StackPanel>
@@ -596,20 +601,25 @@
                                         <SolidColorBrush Color="#30363C"/>
                                     </Border.BorderBrush>
 
-                                    <!-- Same static grey hover as the sliding buttons -->
+                                    <!-- Same background and hover color as the save buttons -->
                                     <Border.Style>
                                         <Style TargetType="Border">
-                                            <Setter Property="Background" Value="#0D0F12"/>
+                                            <Setter Property="Background" Value="{StaticResource Panel}"/>
+
                                             <Style.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <!-- #14FFFFFF blended over #0D0F12 -->
-                                                    <Setter Property="Background" Value="#202224"/>
+                                                    <Setter Property="Background" Value="#181818"/>
+                                                </Trigger>
+
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter Property="Opacity" Value="0.42"/>
                                                 </Trigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Border.Style>
 
                                     <Grid MinHeight="72">
+
                                         <StackPanel HorizontalAlignment="Center"
                                                     VerticalAlignment="Center">
 
@@ -640,7 +650,7 @@
                                             </Grid>
 
                                             <TextBlock x:Name="DropLabel"
-                                                       Text="Drag a video file here or click to browse"
+                                                       Text="Drop a video file here"
                                                        TextTrimming="CharacterEllipsis"
                                                        MaxWidth="650"
                                                        FontSize="14"
@@ -723,8 +733,8 @@
                                                     <!-- Green highlight: one button wide, slides across -->
                                                     <Border Width="44"
                                                             HorizontalAlignment="Left"
-                                                            Background="#123326"
-                                                            BorderBrush="{StaticResource Accent}"
+                                                            Background="#232323"
+                                                            BorderBrush="{StaticResource GreyAccent}"
                                                             BorderThickness="1"
                                                             CornerRadius="9">
                                                         <Border.RenderTransform>
@@ -775,6 +785,7 @@
                                                 x:Name="ConvertMp3Button"
                                                 Content="Save as MP3"
                                                 Style="{StaticResource DropZoneHoverButton}"
+                                                Background="{StaticResource Panel}"
                                                 Width="120"
                                                 Height="37"
                                                 Padding="0"
@@ -782,7 +793,6 @@
                                                 Margin="2,8,0,0"
                                                 Click="ConvertMp3_Click"/>
                                         </StackPanel>
-
                                     </Grid>
                                 </Border>
 
@@ -809,16 +819,16 @@
                                                        FontSize="11"
                                                        Margin="0,2,0,0"/>
                                             <Button x:Name="ConvertWavButton"
-                                                Content="Save as WAV"
-                                                Style="{StaticResource DropZoneHoverButton}"
-                                                Width="120"
-                                                Height="37"
-                                                Padding="0"
-                                                HorizontalAlignment="Center"
-                                                Margin="2,8,0,2"
-                                                Click="ConvertWav_Click"/>
+                                                    Content="Save as WAV"
+                                                    Style="{StaticResource DropZoneHoverButton}"
+                                                    Background="{StaticResource Panel}"
+                                                    Width="120"
+                                                    Height="37"
+                                                    Padding="0"
+                                                    HorizontalAlignment="Center"
+                                                    Margin="2,8,0,2"
+                                                    Click="ConvertWav_Click"/>
                                         </StackPanel>
-
                                     </Grid>
                                 </Border>
                             </StackPanel>
@@ -867,7 +877,7 @@
                                  Maximum="100"
                                  Value="0"
                                  Background="#252A30"
-                                 Foreground="{StaticResource Accent}"
+                                 Foreground="{StaticResource GreyAccent}"
                                  BorderThickness="0"/>
                 </StackPanel>
 
@@ -947,8 +957,8 @@
                                         Height="32"
                                         Padding="12,0"
                                         FontSize="11"
-                                        Background="#123326"
-                                        BorderBrush="{StaticResource Accent}"
+                                        Background="#232323"
+                                        BorderBrush="{StaticResource GreyAccent}"
                                         Click="DialogPrimary_Click"/>
                             </StackPanel>
                         </StackPanel>
