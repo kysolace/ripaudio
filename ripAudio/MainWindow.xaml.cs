@@ -38,6 +38,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        var helvetica = System.Windows.Media.Fonts.GetFontFamilies(
+            new Uri("pack://application:,,,/"), "./fonts/helvetica.ttf").First();
+        RipText.FontFamily = helvetica;
+        AudioText.FontFamily = helvetica;
+
         DataObject.AddPastingHandler(UrlBox, UrlBox_Pasting);
         LoadSettings();
         Directory.CreateDirectory(OutputDirectory);
